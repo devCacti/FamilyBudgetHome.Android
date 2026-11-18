@@ -10,4 +10,11 @@
     <string name="btn_register">Registar</string>
     <string name="no_account">Não tenho conta…</string>
     <string name="has_account">Já tenho conta…</string>
+
+    <!-- Validações -->
+    <string name="error_field_required">Campo obrigatório</string>
+    <string name="error_invalid_email">Introduza um email válido</string>
+    <string name="error_password_length">A password tem de ter 8 ou mais caracteres</string>
+    <string name="error_passwords_dont_match">As passwords não coincidem</string>
+    <string name="register_success">Registo efetuado com sucesso!</string>
 </resources>
