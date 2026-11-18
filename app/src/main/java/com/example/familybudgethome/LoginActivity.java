@@ -1,5 +1,6 @@
 package com.example.familybudgethome;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -36,7 +37,8 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         binding.btnNoAccount.setOnClickListener(v -> {
-            // TODO: navegar para registo
+            startActivity(new Intent(this, RegisterActivity.class));
+            finish();
         });
     }
 }
