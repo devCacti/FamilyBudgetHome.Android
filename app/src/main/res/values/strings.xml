@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Family Budget Home</string>
+    <string name="login_title">Login</string>
+    <string name="label_username">Username</string>
+    <string name="label_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="no_account">Não tenho conta…</string>
 </resources>
