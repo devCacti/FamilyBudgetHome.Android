@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.util.Patterns;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -14,13 +16,36 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityRegisterBinding;
+import com.example.familybudgethome.network.VolleySingleton;
+import com.example.familybudgethome.utils.ApiErrorParser;
+import com.example.familybudgethome.utils.Constants;
+import com.example.familybudgethome.utils.SessionManager;
 import com.google.android.material.textfield.TextInputLayout;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class RegisterActivity extends AppCompatActivity {
 
     private ActivityRegisterBinding binding;
+
+    // EditText
+    EditText etUsername;
+    EditText etEmail;
+    EditText etPassword;
+    EditText etConfirmPassword;
+
+    // TextInputLayout
+    TextInputLayout tilUsername;
+    TextInputLayout tilEmail;
+    TextInputLayout tilPassword;
+    TextInputLayout tilConfirmPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +65,19 @@ public class RegisterActivity extends AppCompatActivity {
 
         setupTextWatchers();
 
+        // Bindings
+        etUsername = binding.etUsername;
+        etEmail = binding.etEmail;
+        etPassword = binding.etPassword;
+        etConfirmPassword = binding.etConfirmPassword;
+
+        tilUsername = binding.tilUsername;
+        tilEmail = binding.tilEmail;
+        tilPassword = binding.tilPassword;
+        tilConfirmPassword = binding.tilConfirmPassword;
+
+
+
         // Botão de registo com validações de formulário
         binding.btnRegister.setOnClickListener(v -> {
             if (validateForm()) {
@@ -56,10 +94,10 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setupTextWatchers() {
-        clearErrorOnType(binding.etUsername, binding.tilUsername);
-        clearErrorOnType(binding.etEmail, binding.tilEmail);
-        clearErrorOnType(binding.etPassword, binding.tilPassword);
-        clearErrorOnType(binding.etConfirmPassword, binding.tilConfirmPassword);
+        clearErrorOnType(etUsername, tilUsername);
+        clearErrorOnType(etEmail, tilEmail);
+        clearErrorOnType(etPassword, tilPassword);
+        clearErrorOnType(etConfirmPassword, tilConfirmPassword);
     }
 
     private void clearErrorOnType(android.widget.EditText editText, TextInputLayout textInputLayout) {
@@ -120,12 +158,75 @@ public class RegisterActivity extends AppCompatActivity {
             binding.tilConfirmPassword.setError(getString(R.string.error_field_required));
             isValid = false;
         } else if (!confirmPassword.equals(password)) {
-            binding.tilConfirmPassword.setError(getString(R.string.error_passwords_dont_match));
+            binding.tilConfirmPassword.setError(getString(R.string.error_passwords_do_not_match));
             isValid = false;
         } else {
             binding.tilConfirmPassword.setError(null);
         }
 
         return isValid;
+    }
+
+    private void register() {
+        // Definir Endpoint Register
+        String url = Constants.BASE_URL + "/auth/register";
+
+        // Definir corpo do Request
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("username", etUsername.getText().toString());
+            body.put("email", etEmail.getText().toString());
+            body.put("password", etPassword.getText().toString());
+        } catch (JSONException e) {
+            // Escrever a exceção para o log
+            Log.e("REGISTER", "Error creating JSON object: " + e.getMessage());
+        }
+
+        Log.d("REGISTER", "Request body: " + body.toString());
+
+        // Preparar o request com handlers
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.POST, // Method
+                url, // URL
+                body, // Body
+                new Response.Listener<JSONObject>() { // Handler de sucesso
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        // Obter o token
+                        String token = response.optString("token");
+
+                        // Guardar o token em Shared Preferences
+                        SessionManager.getInstance(RegisterActivity.this).setToken(token);
+
+                        // Toast
+                        Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_SHORT).show();
+
+                        // Ir para a Main Activity
+                        startActivity(new Intent(RegisterActivity.this, MainActivity.class));
+
+                        // Terminar a Register Activity
+                        finish();
+                    }
+                },
+                new Response.ErrorListener() { // Handler de erros
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        String msg;
+                        if (volleyError.networkResponse != null) {
+                            msg = "Register failed with status code: " + volleyError.networkResponse.statusCode + " : " + new String(volleyError.networkResponse.data);
+                            Log.e(String.valueOf(R.string.register_debug_title), msg);
+                        } else {
+                            msg = volleyError.getMessage();
+                            Log.e(String.valueOf(R.string.register_debug_title), msg != null ? msg : R.string.register_failed_no_message + ".");
+                        }
+                        Toast.makeText(RegisterActivity.this, ApiErrorParser.getMessage(volleyError), Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+
+        // Adicionar à queue (fila) de pedidos pelo Volley
+        VolleySingleton.getInstance(this).addToRequestQueue(request);
+
     }
 }

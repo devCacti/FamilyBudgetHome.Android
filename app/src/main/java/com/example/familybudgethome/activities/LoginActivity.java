@@ -19,6 +19,8 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityLoginBinding;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
@@ -95,8 +97,12 @@ public class LoginActivity extends AppCompatActivity {
                     public void onResponse(JSONObject response) {
                         // Obter o token
                         String token = response.optString("token");
+
                         // Guardar o token em Shared Preferences
                         SessionManager.getInstance(LoginActivity.this).setToken(token);
+
+                        // Toast
+                        Toast.makeText(LoginActivity.this, R.string.login_success, Toast.LENGTH_SHORT).show();
 
                         // Ir para a Main Activity
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
@@ -112,10 +118,10 @@ public class LoginActivity extends AppCompatActivity {
 
                         if (volleyError.networkResponse != null) {
                             msg = "Login failed with status code: " + volleyError.networkResponse.statusCode + " : " + new String(volleyError.networkResponse.data);
-                            Log.e("LOGIN", msg);
+                            Log.e(String.valueOf(R.string.login_debug_title), msg);
                         } else {
                             msg = volleyError.getMessage();
-                            Log.e("LOGIN", msg != null ? msg : "Login Failed (No message).");
+                            Log.e(String.valueOf(R.string.login_debug_title), msg != null ? msg : R.string.login_failed_no_message + ".");
                         }
                         Toast.makeText(LoginActivity.this, ApiErrorParser.getMessage(volleyError), Toast.LENGTH_SHORT).show();
                     }

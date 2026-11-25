@@ -15,6 +15,19 @@
     <string name="error_field_required">Campo obrigatório</string>
     <string name="error_invalid_email">Introduza um email válido</string>
     <string name="error_password_length">A password tem de ter 8 ou mais caracteres</string>
-    <string name="error_passwords_dont_match">As passwords não coincidem</string>
+    <string name="error_passwords_do_not_match">As passwords não coincidem</string>
     <string name="register_success">Registo efetuado com sucesso!</string>
+    <string name="login_success">Login efetuado com sucesso!</string>
+
+
+    <!-- Debugging -->
+    <string name="login_debug_title">LOGIN</string>
+    <string name="register_debug_title">REGISTER</string>
+    <string name="login_failed_no_message">Login Failed (No message).</string>
+    <string name="register_failed_no_message">Register Failed (No message).</string>
+
+    <!-- Session / Token -->
+    <string name="btn_clear_token">Limpar Token</string>
+    <string name="token_cleared">Token limpo com sucesso!</string>
+
 </resources>
