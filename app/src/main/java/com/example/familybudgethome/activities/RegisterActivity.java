@@ -1,4 +1,4 @@
-package com.example.familybudgethome;
+package com.example.familybudgethome.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,6 +14,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityRegisterBinding;
 import com.google.android.material.textfield.TextInputLayout;
 

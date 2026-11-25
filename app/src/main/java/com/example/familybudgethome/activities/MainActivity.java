@@ -1,4 +1,4 @@
-package com.example.familybudgethome;
+package com.example.familybudgethome.activities;
 
 import android.os.Bundle;
 
