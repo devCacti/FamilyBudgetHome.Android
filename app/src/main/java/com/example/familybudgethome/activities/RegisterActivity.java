@@ -63,8 +63,6 @@ public class RegisterActivity extends AppCompatActivity {
             return insets;
         });
 
-        setupTextWatchers();
-
         // Bindings
         etUsername = binding.etUsername;
         etEmail = binding.etEmail;
@@ -76,13 +74,14 @@ public class RegisterActivity extends AppCompatActivity {
         tilPassword = binding.tilPassword;
         tilConfirmPassword = binding.tilConfirmPassword;
 
+        setupTextWatchers();
+
 
 
         // Botão de registo com validações de formulário
         binding.btnRegister.setOnClickListener(v -> {
             if (validateForm()) {
-                // TODO: conectar com backend quando estiver disponível
-                Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
+                register();
             }
         });
 
@@ -169,7 +168,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void register() {
         // Definir Endpoint Register
-        String url = Constants.BASE_URL + "/auth/register";
+        String url = Constants.BASE_URL + "/auth/signup";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();
