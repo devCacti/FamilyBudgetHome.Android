@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/familyRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".activities.FamilyActivity">
+
+    <!-- Top App Bar -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:elevation="0dp"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="480dp"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Mensagem de erro -->
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:textAlignment="center"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorError"
+                android:visibility="gone"
+                tools:text="@string/error_invalid_invite_code"
+                tools:visibility="visible" />
+
+            <!-- ==================== SECÇÃO: CRIAR FAMÍLIA ==================== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/create_family_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <!-- Campo Nome da Família -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilFamilyName"
+                style="@style/Widget.FamilyBudgetHome.TextInputLayout.Rounded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/label_family_name">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etFamilyName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Aviso: Será o Líder da família -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/family_leader_info"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:alpha="0.7"
+                android:textStyle="italic" />
+
+            <!-- Botão Criar Família -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCreateFamily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_create_family" />
+
+            <!-- Separador horizontal -->
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="28dp"
+                app:dividerInsetEnd="32dp"
+                app:dividerInsetStart="32dp" />
+
+            <!-- ==================== SECÇÃO: ENTRAR EM FAMÍLIA ==================== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/join_family_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <!-- Campo Código de Convite -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilInviteCode"
+                style="@style/Widget.FamilyBudgetHome.TextInputLayout.Rounded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/label_invite_code">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etInviteCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapCharacters" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Botão Entrar -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnJoinFamily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/btn_join_family" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

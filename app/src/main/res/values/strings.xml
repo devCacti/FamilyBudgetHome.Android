@@ -2,29 +2,44 @@
     <string name="app_name">Family Budget Home</string>
     <string name="login_title">Login</string>
     <string name="register_title">Registar</string>
+    <string name="create_family_title">Criar família</string>
+    <string name="join_family_title">Entrar em família</string>
+
     <string name="label_username">Username</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
     <string name="label_confirm_password">Confirmar Password</string>
+    <string name="label_family_name">Nome da Família *</string>
+    <string name="label_invite_code">Código de Convite</string>
+
     <string name="btn_login">Login</string>
     <string name="btn_register">Registar</string>
+    <string name="btn_create_family">Criar Família</string>
+    <string name="btn_join_family">Entrar em Família</string>
+
     <string name="no_account">Não tenho conta…</string>
     <string name="has_account">Já tenho conta…</string>
+    <string name="family_leader_info">Será o Líder da família.</string>
 
     <!-- Validações -->
     <string name="error_field_required">Campo obrigatório</string>
     <string name="error_invalid_email">Introduza um email válido</string>
     <string name="error_password_length">A password tem de ter 8 ou mais caracteres</string>
     <string name="error_passwords_do_not_match">As passwords não coincidem</string>
+    <string name="error_invalid_invite_code">Código de convite inválido</string>
     <string name="register_success">Registo efetuado com sucesso!</string>
     <string name="login_success">Login efetuado com sucesso!</string>
-
+    <string name="create_family_success">Família criada com sucesso!</string>
+    <string name="join_family_success">Entrou na família com sucesso!</string>
 
     <!-- Debugging -->
     <string name="login_debug_title">LOGIN</string>
     <string name="register_debug_title">REGISTER</string>
+    <string name="family_debug_title">FAMILY</string>
     <string name="login_failed_no_message">Login Failed (No message).</string>
     <string name="register_failed_no_message">Register Failed (No message).</string>
+    <string name="create_family_failed_no_message">Create Family Failed (No message).</string>
+    <string name="join_family_failed_no_message">Join Family Failed (No message).</string>
 
     <!-- Session / Token -->
     <string name="btn_clear_token">Limpar Token</string>
