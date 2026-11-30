@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityMainBinding;
+import com.example.familybudgethome.dialogs.ServerUrlDialog;
 import com.example.familybudgethome.utils.SessionManager;
 
 public class MainActivity extends AppCompatActivity {
@@ -38,5 +39,8 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(MainActivity.this, LoginActivity.class));
             finish();
         });
+
+        // Configurar o menu de botões flutuantes (FABs) de definições
+        ServerUrlDialog.setupFab(this, binding.fabSettings.getRoot());
     }
 }

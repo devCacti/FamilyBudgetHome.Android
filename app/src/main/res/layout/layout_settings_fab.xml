@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layout reutilizável para o menu de botões flutuantes (FABs) de definições -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fabContainer"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|end"
+    android:layout_margin="16dp"
+    android:gravity="end"
+    android:orientation="vertical">
+
+    <!-- Sub-FAB: Botão secundário para alteração da URL do servidor (escondido por padrão) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabServerUrl"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:fabSize="mini"
+        android:contentDescription="@string/cd_change_server_url"
+        app:srcCompat="@drawable/ic_dns" />
+
+    <!-- FAB Principal: Botão de definições para alternar a exibição do sub-FAB -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabMain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/cd_settings"
+        app:srcCompat="@drawable/ic_settings" />
+</LinearLayout>
