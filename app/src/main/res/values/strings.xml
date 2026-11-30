@@ -36,10 +36,10 @@
     <string name="login_debug_title">LOGIN</string>
     <string name="register_debug_title">REGISTER</string>
     <string name="family_debug_title">FAMILY</string>
+    <string name="create_family_debug_title">CREATE FAMILY</string>
     <string name="login_failed_no_message">Login Failed (No message).</string>
     <string name="register_failed_no_message">Register Failed (No message).</string>
     <string name="create_family_failed_no_message">Create Family Failed (No message).</string>
-    <string name="join_family_failed_no_message">Join Family Failed (No message).</string>
 
     <!-- Session / Token -->
     <string name="btn_clear_token">Limpar Token</string>
