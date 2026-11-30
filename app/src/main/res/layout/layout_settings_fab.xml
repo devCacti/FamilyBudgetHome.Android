@@ -18,6 +18,8 @@
         android:layout_marginBottom="12dp"
         android:visibility="gone"
         app:fabSize="mini"
+        app:elevation="6dp"
+        app:pressedTranslationZ="12dp"
         android:contentDescription="@string/cd_change_server_url"
         app:srcCompat="@drawable/ic_dns" />
 
@@ -26,6 +28,8 @@
         android:id="@+id/fabMain"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        app:elevation="6dp"
+        app:pressedTranslationZ="12dp"
         android:contentDescription="@string/cd_settings"
         app:srcCompat="@drawable/ic_settings" />
 </LinearLayout>
