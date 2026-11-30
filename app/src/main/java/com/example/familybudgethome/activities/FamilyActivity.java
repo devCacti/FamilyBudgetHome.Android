@@ -69,13 +69,11 @@ public class FamilyActivity extends AppCompatActivity {
     }
 
     private void createFamily(String familyName) {
-        // Ajusta o endpoint caso na tua API seja diferente (ex: "/families" ou "/family/create")
-        String url = Constants.BASE_URL + "/families";
+        String url = Constants.BASE_URL + "/familia";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();
         try {
-            // Confirma o nome do campo esperado pelo teu backend (ex: "name" ou "familyName")
             body.put("name", familyName);
         } catch (JSONException e) {
             Log.e(getString(R.string.create_family_debug_title), "Error creating JSON object: " + e.getMessage());
