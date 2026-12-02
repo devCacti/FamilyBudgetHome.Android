@@ -7,7 +7,10 @@
     android:layout_height="wrap_content"
     android:layout_gravity="bottom|end"
     android:layout_margin="16dp"
-    android:gravity="end"
+    android:padding="8dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_horizontal"
     android:orientation="vertical">
 
     <!-- Sub-FAB: Botão secundário para alteração da URL do servidor (escondido por padrão) -->

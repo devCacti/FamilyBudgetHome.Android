@@ -172,7 +172,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void register() {
         // Definir Endpoint Register
-        String url = Constants.BASE_URL + "/auth/signup";
+        String url = Constants.getBaseUrl(this) + "/auth/signup";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();

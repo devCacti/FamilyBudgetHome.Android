@@ -5,6 +5,8 @@
     android:id="@+id/loginRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     tools:context=".activities.LoginActivity">
 
     <ScrollView
@@ -107,6 +109,10 @@
 
     <include
         android:id="@+id/fabSettings"
-        layout="@layout/layout_settings_fab" />
+        layout="@layout/layout_settings_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp" />
 
 </FrameLayout>

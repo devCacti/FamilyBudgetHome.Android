@@ -76,7 +76,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void login() {
         // Definir Endpoint Login
-        String url = Constants.BASE_URL + "/auth/login";
+        String url = Constants.getBaseUrl(this) + "/auth/login";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();
