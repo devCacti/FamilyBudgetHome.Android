@@ -22,6 +22,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityRegisterBinding;
+import com.example.familybudgethome.dialogs.ServerUrlDialog;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
@@ -90,6 +91,9 @@ public class RegisterActivity extends AppCompatActivity {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
+
+        // Configurar o menu de botões flutuantes (FABs) de definições
+        ServerUrlDialog.setupFab(this, binding.fabSettings.getRoot());
     }
 
     private void setupTextWatchers() {
@@ -168,7 +172,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void register() {
         // Definir Endpoint Register
-        String url = Constants.BASE_URL + "/auth/signup";
+        String url = Constants.getBaseUrl(this) + "/auth/signup";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();
