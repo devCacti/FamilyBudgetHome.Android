@@ -22,6 +22,7 @@ import org.json.JSONObject;
 
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityLoginBinding;
+import com.example.familybudgethome.dialogs.ServerUrlDialog;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
@@ -69,11 +70,13 @@ public class LoginActivity extends AppCompatActivity {
             finish();
         });
 
+        // Configurar o menu de botões flutuantes (FABs) de definições
+        ServerUrlDialog.setupFab(this, binding.fabSettings.getRoot());
     }
 
     private void login() {
         // Definir Endpoint Login
-        String url = Constants.BASE_URL + "/auth/login";
+        String url = Constants.getBaseUrl(this) + "/auth/login";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();

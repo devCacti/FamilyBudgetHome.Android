@@ -45,4 +45,14 @@
     <string name="btn_clear_token">Limpar Token</string>
     <string name="token_cleared">Token limpo com sucesso!</string>
 
+    <!-- Dialog Server URL -->
+    <string name="dialog_server_url_title">Alterar URL do Servidor</string>
+    <string name="dialog_server_url_hint">URL do Servidor</string>
+    <string name="dialog_server_url_cancel">Cancelar</string>
+    <string name="dialog_server_url_save">Guardar</string>
+    <string name="dialog_server_url_error">Introduza um URL válido (ex: http://192.168.1.1:8080)</string>
+
+    <!-- FABs -->
+    <string name="cd_change_server_url">Alterar URL do Servidor</string>
+    <string name="cd_settings">Definições</string>
 </resources>

@@ -1,8 +1,11 @@
 package com.example.familybudgethome.utils;
 
-public class Constants {
-    //public static final String BASE_IP = "http://192.168.100.105:8080";
-    public static final String BASE_IP = "http://172.22.206.123:8080";
+import android.content.Context;
 
-    public static final String BASE_URL = BASE_IP + "/FamilyBudgetHome/backend/web/api";
+public class Constants {
+    public static final String BASE_URL = "/FamilyBudgetHome/backend/web/api";
+
+    public static String getBaseUrl(Context context) {
+        return ServerConfig.getUrl(context) + BASE_URL;
+    }
 }
