@@ -69,12 +69,12 @@ public class FamilyActivity extends AppCompatActivity {
     }
 
     private void createFamily(String familyName) {
-        String url = Constants.BASE_URL + "/familia";
+        String url = Constants.getBaseUrl(this) + "/familia";
 
         // Definir corpo do Request
         JSONObject body = new JSONObject();
         try {
-            body.put("name", familyName);
+            body.put("nome", familyName);
         } catch (JSONException e) {
             Log.e(getString(R.string.create_family_debug_title), "Error creating JSON object: " + e.getMessage());
         }
@@ -93,6 +93,18 @@ public class FamilyActivity extends AppCompatActivity {
                     public void onResponse(JSONObject response) {
                         binding.btnCreateFamily.setEnabled(true);
 
+                        JSONObject familiaObj = response.optJSONObject("familia");
+                        if (familiaObj == null) {
+                            showGlobalError("Dados da família em falta na resposta.");
+                            return;
+                        }
+
+                        int familyId = familiaObj.optInt("id", -1);
+                        if (familyId == -1) {
+                            showGlobalError("ID da família inválido na resposta.");
+                            return;
+                        }
+                        SessionManager.getInstance(FamilyActivity.this).setFamilyId(familyId);
                         Toast.makeText(FamilyActivity.this, R.string.create_family_success, Toast.LENGTH_SHORT).show();
 
                         // Ir para a MainActivity após criar a família

@@ -7,6 +7,7 @@ public class SessionManager {
     private static final String PREFS = "app_prefs";
     private static final String KEY_TOKEN = "token";
     private static final String KEY_USERNAME = "username";
+    private static final String KEY_FAMILY_ID = "family_id";
 
     private static SessionManager instance;
     private final SharedPreferences prefs;
@@ -36,6 +37,14 @@ public class SessionManager {
 
     public String getUsername() {
         return prefs.getString(KEY_USERNAME, null);
+    }
+
+    public void setFamilyId(int familyId) {
+        prefs.edit().putInt(KEY_FAMILY_ID, familyId).apply();
+    }
+
+    public int getFamilyId() {
+        return prefs.getInt(KEY_FAMILY_ID, -1);
     }
 
     public void clear() {
