@@ -54,12 +54,8 @@ public class FamilySettingsActivity extends AppCompatActivity {
 
         // Configurar o subtítulo por defeito
         // Implementação do nome da Família será implementada depois
-        String familyName = binding.etFamilyName.getText() != null
-                ? binding.etFamilyName.getText().toString().trim() : "";
-        if (familyName.isEmpty()) {
-            familyName = "Família Projeto";
-            binding.etFamilyName.setText(familyName);
-        }
+        String familyName = "Família Projeto";
+        binding.etFamilyName.setText(familyName);
         binding.tvFamilySubtitle.setText(getString(R.string.family_settings_subtitle_format, familyName));
 
         binding.btnDeleteFamily.setOnClickListener(v -> showDeleteConfirmationDialog());
@@ -68,13 +64,11 @@ public class FamilySettingsActivity extends AppCompatActivity {
     private void showDeleteConfirmationDialog() {
         DialogConfirmDeleteFamilyBinding dialogBinding = DialogConfirmDeleteFamilyBinding.inflate(getLayoutInflater());
 
-        String familyName = binding.etFamilyName.getText() != null
-                ? binding.etFamilyName.getText().toString().trim() : "Família Projeto";
+        String familyName = String.valueOf(binding.etFamilyName.getText()).trim();
         dialogBinding.tvDialogFamilyName.setText(familyName);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setView(dialogBinding.getRoot())
-                .setCancelable(true)
                 .create();
 
         dialogBinding.btnDialogCancel.setOnClickListener(v -> dialog.dismiss());
