@@ -21,6 +21,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityFamilySettingsBinding;
 import com.example.familybudgethome.databinding.DialogConfirmDeleteFamilyBinding;
+import com.example.familybudgethome.dialogs.ConfirmDeleteFamilyDialog;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
@@ -62,23 +63,8 @@ public class FamilySettingsActivity extends AppCompatActivity {
     }
 
     private void showDeleteConfirmationDialog() {
-        DialogConfirmDeleteFamilyBinding dialogBinding = DialogConfirmDeleteFamilyBinding.inflate(getLayoutInflater());
-
         String familyName = String.valueOf(binding.etFamilyName.getText()).trim();
-        dialogBinding.tvDialogFamilyName.setText(familyName);
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setView(dialogBinding.getRoot())
-                .create();
-
-        dialogBinding.btnDialogCancel.setOnClickListener(v -> dialog.dismiss());
-
-        dialogBinding.btnDialogConfirmDelete.setOnClickListener(v -> {
-            dialog.dismiss();
-            deleteFamily();
-        });
-
-        dialog.show();
+        ConfirmDeleteFamilyDialog.show(this, familyName, this::deleteFamily);
     }
 
     private void deleteFamily() {
