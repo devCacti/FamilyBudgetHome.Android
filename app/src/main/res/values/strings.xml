@@ -3,7 +3,7 @@
     <string name="login_title">Login</string>
     <string name="register_title">Registar</string>
     <string name="create_family_title">Criar família</string>
-    <string name="join_family_title">Entrar em família</string>
+    <string name="join_family_title">Entrar numa família</string>
 
     <string name="label_username">Username</string>
     <string name="label_email">Email</string>
@@ -15,7 +15,7 @@
     <string name="btn_login">Login</string>
     <string name="btn_register">Registar</string>
     <string name="btn_create_family">Criar Família</string>
-    <string name="btn_join_family">Entrar em Família</string>
+    <string name="btn_join_family">Entrar na Família</string>
 
     <string name="no_account">Não tenho conta…</string>
     <string name="has_account">Já tenho conta…</string>

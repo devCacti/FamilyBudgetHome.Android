@@ -40,7 +40,7 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.FamilyActivity"
+            android:name=".activities.CreateJoinFamilyActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

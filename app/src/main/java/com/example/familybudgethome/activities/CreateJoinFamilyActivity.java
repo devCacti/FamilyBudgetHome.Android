@@ -18,7 +18,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
-import com.example.familybudgethome.databinding.ActivityCreateFamilyBinding;
+import com.example.familybudgethome.databinding.ActivityCreateJoinFamilyBinding;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
@@ -30,16 +30,16 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class FamilyActivity extends AppCompatActivity {
+public class CreateJoinFamilyActivity extends AppCompatActivity {
 
-    private ActivityCreateFamilyBinding binding;
+    private ActivityCreateJoinFamilyBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
-        binding = ActivityCreateFamilyBinding.inflate(getLayoutInflater());
+        binding = ActivityCreateJoinFamilyBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.familyRoot, (v, insets) -> {
@@ -93,22 +93,10 @@ public class FamilyActivity extends AppCompatActivity {
                     public void onResponse(JSONObject response) {
                         binding.btnCreateFamily.setEnabled(true);
 
-                        JSONObject familiaObj = response.optJSONObject("familia");
-                        if (familiaObj == null) {
-                            showGlobalError("Dados da família em falta na resposta.");
-                            return;
-                        }
-
-                        int familyId = familiaObj.optInt("id", -1);
-                        if (familyId == -1) {
-                            showGlobalError("ID da família inválido na resposta.");
-                            return;
-                        }
-                        SessionManager.getInstance(FamilyActivity.this).setFamilyId(familyId);
-                        Toast.makeText(FamilyActivity.this, R.string.create_family_success, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(CreateJoinFamilyActivity.this, R.string.create_family_success, Toast.LENGTH_SHORT).show();
 
                         // Ir para a MainActivity após criar a família
-                        startActivity(new Intent(FamilyActivity.this, MainActivity.class));
+                        startActivity(new Intent(CreateJoinFamilyActivity.this, MainActivity.class));
                         finish();
                     }
                 },
@@ -128,14 +116,14 @@ public class FamilyActivity extends AppCompatActivity {
 
                         String parsedError = ApiErrorParser.getMessage(volleyError);
                         showGlobalError(parsedError);
-                        Toast.makeText(FamilyActivity.this, parsedError, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(CreateJoinFamilyActivity.this, parsedError, Toast.LENGTH_SHORT).show();
                     }
                 }
         ) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 Map<String, String> headers = new HashMap<>();
-                String token = SessionManager.getInstance(FamilyActivity.this).getToken();
+                String token = SessionManager.getInstance(CreateJoinFamilyActivity.this).getToken();
                 if (token != null && !token.isEmpty()) {
                     headers.put("Authorization", "Bearer " + token);
                 }
