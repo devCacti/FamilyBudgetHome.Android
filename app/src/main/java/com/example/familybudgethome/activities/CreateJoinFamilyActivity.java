@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.util.Pair;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -18,11 +19,15 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
+import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.models.User;
+import com.example.familybudgethome.data.repository.AuthRepository;
 import com.example.familybudgethome.databinding.ActivityCreateJoinFamilyBinding;
+import com.example.familybudgethome.network.ApiCallback;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.utils.SessionManager;
+import com.example.familybudgethome.data.local.SessionManager;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -51,6 +56,26 @@ public class CreateJoinFamilyActivity extends AppCompatActivity {
         });
 
         setupListeners();
+
+        // Verificar o estado atual via auth/me
+        AuthRepository authRepo = new AuthRepository(this);
+        authRepo.getCurrentUser(new ApiCallback<Pair<User, Familia>>() {
+            @Override
+            public void onSuccess(Pair<User, Familia> response) {
+                if (response != null && response.second != null && response.second.getId() > 0) {
+                    SessionManager.getInstance(CreateJoinFamilyActivity.this).saveFamilia(response.second);
+                    Intent intent = new Intent(CreateJoinFamilyActivity.this, FamilyActivity.class);
+                    intent.putExtra(FamilyActivity.EXTRA_FAMILIA, response.second);
+                    startActivity(intent);
+                    finish();
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                // Manter na página se houver erro
+            }
+        });
     }
 
     private void setupListeners() {
@@ -95,8 +120,20 @@ public class CreateJoinFamilyActivity extends AppCompatActivity {
 
                         Toast.makeText(CreateJoinFamilyActivity.this, R.string.create_family_success, Toast.LENGTH_SHORT).show();
 
-                        // Ir para a MainActivity após criar a família
-                        startActivity(new Intent(CreateJoinFamilyActivity.this, MainActivity.class));
+                        JSONObject familiaJson = (response != null && response.has("familia"))
+                                ? response.optJSONObject("familia") : response;
+                        Familia familia =
+                                AuthRepository.parseFamilia(familiaJson);
+
+                        if (familia != null) {
+                            SessionManager.getInstance(CreateJoinFamilyActivity.this).saveFamilia(familia);
+                        }
+
+                        Intent intent = new Intent(CreateJoinFamilyActivity.this, FamilyActivity.class);
+                        if (familia != null) {
+                            intent.putExtra(FamilyActivity.EXTRA_FAMILIA, familia);
+                        }
+                        startActivity(intent);
                         finish();
                     }
                 },

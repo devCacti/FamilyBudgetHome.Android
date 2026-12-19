@@ -13,7 +13,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityMainBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
-import com.example.familybudgethome.utils.SessionManager;
+import com.example.familybudgethome.data.local.SessionManager;
 
 public class MainActivity extends AppCompatActivity {
 

@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -19,14 +18,13 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
+import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.databinding.ActivityFamilySettingsBinding;
-import com.example.familybudgethome.databinding.DialogConfirmDeleteFamilyBinding;
 import com.example.familybudgethome.dialogs.ConfirmDeleteFamilyDialog;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.utils.SessionManager;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.example.familybudgethome.data.local.SessionManager;
 
 import org.json.JSONObject;
 
@@ -35,7 +33,9 @@ import java.util.Map;
 
 public class FamilySettingsActivity extends AppCompatActivity {
 
+    public static final String EXTRA_FAMILIA = "extra_familia";
     private ActivityFamilySettingsBinding binding;
+    private Familia familia;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +45,10 @@ public class FamilySettingsActivity extends AppCompatActivity {
         binding = ActivityFamilySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        if (getIntent() != null && getIntent().hasExtra(EXTRA_FAMILIA)) {
+            familia = (Familia) getIntent().getSerializableExtra(EXTRA_FAMILIA);
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.familySettingsRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
@@ -53,13 +57,33 @@ public class FamilySettingsActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Configurar o subtítulo por defeito
-        // Implementação do nome da Família será implementada depois
-        String familyName = "Família Projeto";
+        String familyName = (familia != null && familia.getNome() != null) ? familia.getNome() : "Família Projeto";
         binding.etFamilyName.setText(familyName);
         binding.tvFamilySubtitle.setText(getString(R.string.family_settings_subtitle_format, familyName));
 
-        binding.btnDeleteFamily.setOnClickListener(v -> showDeleteConfirmationDialog());
+        SessionManager sessionManager = SessionManager.getInstance(this);
+        int currentUserId = sessionManager.getUserId();
+        String currentUsername = sessionManager.getUsername();
+
+        boolean isOwner = false;
+        if (familia != null && familia.getOwner() != null) {
+            isOwner = (familia.getOwner().getId() == currentUserId) ||
+                      (currentUsername != null && currentUsername.equalsIgnoreCase(familia.getOwner().getUsername()));
+        }
+
+        binding.btnDeleteFamily.setEnabled(isOwner);
+        binding.btnDeleteFamily.setAlpha(isOwner ? 1.0f : 0.5f);
+        binding.etFamilyName.setEnabled(isOwner);
+        binding.btnSaveChanges.setEnabled(isOwner);
+
+        final boolean isOwnerFinal = isOwner;
+        binding.btnDeleteFamily.setOnClickListener(v -> {
+            if (isOwnerFinal) {
+                showDeleteConfirmationDialog();
+            } else {
+                Toast.makeText(this, "Apenas o líder criador pode eliminar a família", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showDeleteConfirmationDialog() {
@@ -68,35 +92,45 @@ public class FamilySettingsActivity extends AppCompatActivity {
     }
 
     private void deleteFamily() {
-        int familyId = SessionManager.getInstance(this).getFamilyId();
+        // Vai buscar o id da familia a eliminar, se não existir, o id fica a -1
+        int familyId = (familia != null) ? familia.getId() : -1;
+
+        // Se não houver familia para eliminar, o utilizador é informado que não há familia para eliminar
         if (familyId == -1) {
-            showGlobalError("Não está em nenhuma família");
+            Toast.makeText(this, "Erro ao eliminar a família (ID inválido)", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        // Vai buscar o url para eliminar a família `familia/{id}`
         String url = Constants.getBaseUrl(this) + "/familia" + "/" + familyId;
 
+        // Dá log do url a ser usado para eliminar a familia
         Log.d("FAMILY_SETTINGS", "Deleting family request to URL: " + url);
 
+        // Desativar o botão para evitar cliques duplicados
         binding.btnDeleteFamily.setEnabled(false);
 
+        // Preparar o request com handlers
         JsonObjectRequest request = new JsonObjectRequest(
                 Request.Method.DELETE,
                 url,
                 null,
                 new Response.Listener<JSONObject>() {
+                    // Quando o pedido é bem-sucedido, voltar para a CreateJoinFamilyActivity
                     @Override
                     public void onResponse(JSONObject response) {
+                        // Voltar a ativar o botão
                         binding.btnDeleteFamily.setEnabled(true);
 
+                        // Indicar a mensagem que o servidor deu
                         String message = response.optString("message");
                         Toast.makeText(FamilySettingsActivity.this, message, Toast.LENGTH_SHORT).show();
 
-                        // Limpar o ID da família guardado localmente
-                        SessionManager.getInstance(FamilySettingsActivity.this).setFamilyId(-1);
+                        // Limpar a sessão da família
+                        SessionManager.getInstance(FamilySettingsActivity.this).clearFamilia();
 
-                        // Redirecionar para a MainActivity após eliminar a família
-                        Intent intent = new Intent(FamilySettingsActivity.this, MainActivity.class);
+                        // Voltar para a CreateJoinFamilyActivity
+                        Intent intent = new Intent(FamilySettingsActivity.this, CreateJoinFamilyActivity.class);
 
                         // Limpa o histórico de ecrãs para impedir que o utilizador
                         // volte às definições ou a ecrãs da família já eliminada ao carregar em "Voltar"

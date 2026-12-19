@@ -52,8 +52,13 @@
     <string name="dialog_server_url_save">Guardar</string>
     <string name="dialog_server_url_error">Introduza um URL válido (ex: http://192.168.1.1:8080)</string>
 
+    <!-- Navegação -->
+    <string name="nav_family_home">Família</string>
+    <string name="nav_family_settings">Definições</string>
+
     <!-- FABs -->
     <string name="cd_change_server_url">Alterar URL do Servidor</string>
+    <string name="cd_clear_token">Limpar Token</string>
     <string name="cd_settings">Definições</string>
 
     <!-- Configurações e Eliminação da Família -->
@@ -73,4 +78,5 @@
     <string name="update_family_success">Alterações guardadas com sucesso!</string>
     <string name="delete_family_success">Família eliminada com sucesso!</string>
     <string name="family_settings_debug_title">FAMILY SETTINGS</string>
+    <string name="family_not_loaded">Nenhuma família carregada</string>
 </resources>

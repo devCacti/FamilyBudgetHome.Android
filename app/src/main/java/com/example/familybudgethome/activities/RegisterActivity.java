@@ -21,12 +21,15 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
+import com.example.familybudgethome.data.models.User;
+import com.example.familybudgethome.data.repository.AuthRepository;
 import com.example.familybudgethome.databinding.ActivityRegisterBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
+import com.example.familybudgethome.network.ApiCallback;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.utils.SessionManager;
+import com.example.familybudgethome.data.local.SessionManager;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONException;
@@ -35,6 +38,7 @@ import org.json.JSONObject;
 public class RegisterActivity extends AppCompatActivity {
 
     private ActivityRegisterBinding binding;
+    private AuthRepository authRepository;
 
     // EditText
     EditText etUsername;
@@ -55,6 +59,8 @@ public class RegisterActivity extends AppCompatActivity {
 
         binding = ActivityRegisterBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        authRepository = new AuthRepository(this);
+
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.registerRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -167,69 +173,53 @@ public class RegisterActivity extends AppCompatActivity {
             binding.tilConfirmPassword.setError(null);
         }
 
+        // Mostrar toast a indicar que não é possível registar
+        if (!isValid) {
+            Toast.makeText(this, "Não foi possível registar com os campos introduzidos.", Toast.LENGTH_SHORT).show();
+        }
+
+
         return isValid;
     }
 
     private void register() {
-        // Definir Endpoint Register
-        String url = Constants.getBaseUrl(this) + "/auth/signup";
+        String username = etUsername.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+        String password = etPassword.getText().toString().trim();
+        String confirmPassword = etConfirmPassword.getText().toString().trim();
 
-        // Definir corpo do Request
-        JSONObject body = new JSONObject();
+        // Desativar o botão de registo
+        binding.btnRegister.setEnabled(false);
 
-        try {
-            body.put("username", etUsername.getText().toString());
-            body.put("email", etEmail.getText().toString());
-            body.put("password", etPassword.getText().toString());
-        } catch (JSONException e) {
-            // Escrever a exceção para o log
-            Log.e("REGISTER", "Error creating JSON object: " + e.getMessage());
+        // Fazer verificações dos campos de registo
+        if (!validateForm()) {
+            binding.btnRegister.setEnabled(true);
+            return;
         }
 
-        Log.d("REGISTER", "Request body: " + body.toString());
-
-        // Preparar o request com handlers
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.POST, // Method
-                url, // URL
-                body, // Body
-                new Response.Listener<JSONObject>() { // Handler de sucesso
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        // Obter o token
-                        String token = response.optString("token");
-
-                        // Guardar o token em Shared Preferences
-                        SessionManager.getInstance(RegisterActivity.this).setToken(token);
-
-                        // Toast
-                        Toast.makeText(RegisterActivity.this, R.string.register_success, Toast.LENGTH_SHORT).show();
-
-                        // Ir para a Main Activity
-                        startActivity(new Intent(RegisterActivity.this, MainActivity.class));
-
-                        // Terminar a Register Activity
-                        finish();
-                    }
-                },
-                new Response.ErrorListener() { // Handler de erros
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        String msg;
-                        if (volleyError.networkResponse != null) {
-                            msg = "Register failed with status code: " + volleyError.networkResponse.statusCode + " : " + new String(volleyError.networkResponse.data);
-                            Log.e(String.valueOf(R.string.register_debug_title), msg);
-                        } else {
-                            msg = volleyError.getMessage();
-                            Log.e(String.valueOf(R.string.register_debug_title), msg != null ? msg : R.string.register_failed_no_message + ".");
-                        }
-                        Toast.makeText(RegisterActivity.this, ApiErrorParser.getMessage(volleyError), Toast.LENGTH_SHORT).show();
-                    }
+        authRepository.register(username, email, password, new ApiCallback<User>() {
+            @Override
+            public void onSuccess(User response) {
+                binding.btnRegister.setEnabled(true);
+                if (response == null) {
+                    // Mostrar erro
+                    Toast.makeText(RegisterActivity.this, "Erro ao processar dados do utilizador", Toast.LENGTH_SHORT).show();
+                    return;
                 }
-        );
+                // Mostrar mensagem de sucesso
+                Toast.makeText(RegisterActivity.this, "Registo bem-sucedido", Toast.LENGTH_SHORT).show();
 
-        // Adicionar à queue (fila) de pedidos pelo Volley
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
+                // Redirecionar para a CreateJoin Activity porque não tem familia
+                startActivity(new Intent(RegisterActivity.this, CreateJoinFamilyActivity.class));
+                finish();
+            }
+            @Override
+            public void onError(String errorMessage) {
+                // Não redirecionar para lado nenhum, manter na página de registo
+                binding.btnRegister.setEnabled(true);
+                Toast.makeText(RegisterActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
 
+            }
+        });
     }
 }

@@ -2,7 +2,6 @@ package com.example.familybudgethome.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.se.omapi.Session;
 import android.util.Log;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -10,6 +9,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
+import androidx.core.util.Pair;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -21,19 +21,21 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.example.familybudgethome.R;
+import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.models.User;
+import com.example.familybudgethome.data.repository.AuthRepository;
 import com.example.familybudgethome.databinding.ActivityLoginBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
+import com.example.familybudgethome.network.ApiCallback;
 import com.example.familybudgethome.network.VolleySingleton;
 import com.example.familybudgethome.utils.ApiErrorParser;
 import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.utils.SessionManager;
-
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.example.familybudgethome.data.local.SessionManager;
 
 public class LoginActivity extends AppCompatActivity {
 
     private ActivityLoginBinding binding;
+    private AuthRepository authRepository;
 
     // Variables (From UI)
     EditText etUsername;
@@ -51,6 +53,7 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = binding.etPassword;
 
         setContentView(binding.getRoot());
+        authRepository = new AuthRepository(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.loginRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -75,63 +78,48 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void login() {
-        // Definir Endpoint Login
-        String url = Constants.getBaseUrl(this) + "/auth/login";
+        String username = etUsername.getText().toString().trim();
+        String password = etPassword.getText().toString().trim();
 
-        // Definir corpo do Request
-        JSONObject body = new JSONObject();
-        try {
-            body.put("username", etUsername.getText().toString());
-            body.put("password", etPassword.getText().toString());
-        } catch (JSONException e) {
-            // Escrever a exceção para o log
-            Log.e("LOGIN", "Error creating JSON object: " + e.getMessage());
-        }
+        // Desativar o botão de login
+        binding.btnLogin.setEnabled(false);
 
-        Log.d("LOGIN", "Request body: " + body.toString());
+        authRepository.login(username, password, new ApiCallback<Pair<User, Familia>>() {
+            @Override
+            public void onSuccess(Pair<User, Familia> response) {
+                binding.btnLogin.setEnabled(true);
 
-        // Preparar o request com handlers
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.POST, // Method
-                url, // URL
-                body, // Body
-                new Response.Listener<JSONObject>() { // Handler de sucesso
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        // Obter o token
-                        String token = response.optString("token");
-
-                        // Guardar o token em Shared Preferences
-                        SessionManager.getInstance(LoginActivity.this).setToken(token);
-
-                        // Toast
-                        Toast.makeText(LoginActivity.this, R.string.login_success, Toast.LENGTH_SHORT).show();
-
-                        // Ir para a Main Activity
-                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
-
-                        // Terminar a Login Activity
-                        finish();
-                    }
-                },
-                new Response.ErrorListener() { // Handler de erros
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        String msg;
-
-                        if (volleyError.networkResponse != null) {
-                            msg = "Login failed with status code: " + volleyError.networkResponse.statusCode + " : " + new String(volleyError.networkResponse.data);
-                            Log.e(String.valueOf(R.string.login_debug_title), msg);
-                        } else {
-                            msg = volleyError.getMessage();
-                            Log.e(String.valueOf(R.string.login_debug_title), msg != null ? msg : R.string.login_failed_no_message + ".");
-                        }
-                        Toast.makeText(LoginActivity.this, ApiErrorParser.getMessage(volleyError), Toast.LENGTH_SHORT).show();
-                    }
+                if (response == null) {
+                    // Mostrar erro
+                    Toast.makeText(LoginActivity.this, "Erro ao processar dados do utilizador", Toast.LENGTH_SHORT).show();
+                    return;
                 }
-        );
 
-        // Adicionar à queue (fila) de pedidos pelo Volley
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
+                // Mostrar mensagem de sucesso
+                Toast.makeText(LoginActivity.this, "Login bem-sucedido", Toast.LENGTH_SHORT).show();
+
+                // Redirecionar para a CreateJoin Activity caso não tenha familia
+                Familia familia = response.second;
+                SessionManager sessionManager = SessionManager.getInstance(LoginActivity.this);
+                if (familia == null) {
+                    sessionManager.clearFamilia();
+                    startActivity(new Intent(LoginActivity.this, CreateJoinFamilyActivity.class));
+                    finish();
+                } else {
+                    sessionManager.saveFamilia(familia);
+                    Intent intent = new Intent(LoginActivity.this, FamilyActivity.class);
+                    intent.putExtra(FamilyActivity.EXTRA_FAMILIA, familia);
+                    startActivity(intent);
+                    finish();
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                // Não redirecionar para lado nenhum, manter na página de login
+                binding.btnLogin.setEnabled(true);
+                Toast.makeText(LoginActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
