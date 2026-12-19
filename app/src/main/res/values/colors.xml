@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="color_destructive">#B81D1D</color>
+    <color name="color_destructive_border">#BA1A1A</color>
+    <color name="color_card_bg">#F4F3F7</color>
+    <color name="color_purple_primary">#6552A4</color>
 </resources>

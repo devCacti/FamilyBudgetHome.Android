@@ -17,7 +17,7 @@
         <activity
             android:name=".activities.LauncherActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.NoDisplay">
+            android:theme="@style/Theme.FamilyBudgetHome">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -41,6 +41,16 @@
 
         <activity
             android:name=".activities.CreateJoinFamilyActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activities.FamilySettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activities.FamilyActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
