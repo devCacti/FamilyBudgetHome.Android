@@ -74,9 +74,15 @@ public class FamilyActivity extends AppCompatActivity {
         authRepo.getCurrentUser(new ApiCallback<Pair<User, Familia>>() {
             @Override
             public void onSuccess(Pair<User, Familia> response) {
-                if (response != null && response.second != null) {
-                    familia = response.second;
-                    SessionManager.getInstance(FamilyActivity.this).saveFamilia(familia);
+                if (response != null) {
+                    if (response.first != null) {
+                        SessionManager.getInstance(FamilyActivity.this).saveUser(response.first);
+                    }
+                    if (response.second != null) {
+                        familia = response.second;
+                        SessionManager.getInstance(FamilyActivity.this).saveFamilia(familia);
+                    }
+                    setupBottomNavigation();
                 }
             }
 
@@ -91,8 +97,9 @@ public class FamilyActivity extends AppCompatActivity {
         SessionManager sessionManager =
                 SessionManager.getInstance(this);
 
-        if (!sessionManager.isLeader()) {
-            binding.bottomNavigation.getMenu().removeItem(R.id.nav_family_settings);
+        boolean isLeader = sessionManager.isLeader();
+        if (binding.bottomNavigation.getMenu().findItem(R.id.nav_family_settings) != null) {
+            binding.bottomNavigation.getMenu().findItem(R.id.nav_family_settings).setVisible(isLeader);
         }
 
         binding.bottomNavigation.setOnItemSelectedListener(item -> {

@@ -12,24 +12,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
+import com.example.familybudgethome.data.local.SessionManager;
 import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.repository.FamilyRepository;
 import com.example.familybudgethome.databinding.ActivityFamilySettingsBinding;
 import com.example.familybudgethome.dialogs.ConfirmDeleteFamilyDialog;
-import com.example.familybudgethome.network.VolleySingleton;
-import com.example.familybudgethome.utils.ApiErrorParser;
-import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.data.local.SessionManager;
-
-import org.json.JSONObject;
-
-import java.util.HashMap;
-import java.util.Map;
+import com.example.familybudgethome.network.ApiCallback;
 
 public class FamilySettingsActivity extends AppCompatActivity {
 
@@ -92,75 +81,42 @@ public class FamilySettingsActivity extends AppCompatActivity {
     }
 
     private void deleteFamily() {
-        // Vai buscar o id da familia a eliminar, se não existir, o id fica a -1
         int familyId = (familia != null) ? familia.getId() : -1;
 
-        // Se não houver familia para eliminar, o utilizador é informado que não há familia para eliminar
         if (familyId == -1) {
             Toast.makeText(this, "Erro ao eliminar a família (ID inválido)", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Vai buscar o url para eliminar a família `familia/{id}`
-        String url = Constants.getBaseUrl(this) + "/familia" + "/" + familyId;
-
-        // Dá log do url a ser usado para eliminar a familia
-        Log.d("FAMILY_SETTINGS", "Deleting family request to URL: " + url);
-
-        // Desativar o botão para evitar cliques duplicados
+        // Desativar o botão de eliminar para evitar múltiplos cliques
         binding.btnDeleteFamily.setEnabled(false);
 
-        // Preparar o request com handlers
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.DELETE,
-                url,
-                null,
-                new Response.Listener<JSONObject>() {
-                    // Quando o pedido é bem-sucedido, voltar para a CreateJoinFamilyActivity
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        // Voltar a ativar o botão
-                        binding.btnDeleteFamily.setEnabled(true);
-
-                        // Indicar a mensagem que o servidor deu
-                        String message = response.optString("message");
-                        Toast.makeText(FamilySettingsActivity.this, message, Toast.LENGTH_SHORT).show();
-
-                        // Limpar a sessão da família
-                        SessionManager.getInstance(FamilySettingsActivity.this).clearFamilia();
-
-                        // Voltar para a CreateJoinFamilyActivity
-                        Intent intent = new Intent(FamilySettingsActivity.this, CreateJoinFamilyActivity.class);
-
-                        // Limpa o histórico de ecrãs para impedir que o utilizador
-                        // volte às definições ou a ecrãs da família já eliminada ao carregar em "Voltar"
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        startActivity(intent);
-                        finish();
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        binding.btnDeleteFamily.setEnabled(true);
-                        String parsedError = ApiErrorParser.getMessage(volleyError);
-                        showGlobalError(parsedError);
-                        Toast.makeText(FamilySettingsActivity.this, parsedError, Toast.LENGTH_SHORT).show();
-                    }
-                }
-        ) {
+        // Ir buscar o "Repositório" de familia para eliminar a família
+        FamilyRepository familyRepository = new FamilyRepository(this);
+        familyRepository.deleteFamily(familyId, new ApiCallback<String>() {
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                Map<String, String> headers = new HashMap<>();
-                String token = SessionManager.getInstance(FamilySettingsActivity.this).getToken();
-                if (token != null && !token.isEmpty()) {
-                    headers.put("Authorization", "Bearer " + token);
-                }
-                return headers;
-            }
-        };
+            public void onSuccess(String message) {
+                binding.btnDeleteFamily.setEnabled(true);
+                Toast.makeText(FamilySettingsActivity.this, message, Toast.LENGTH_SHORT).show();
 
-        VolleySingleton.getInstance(this).addToRequestQueue(request);
+                // Limpar a família do utilizador
+                SessionManager.getInstance(FamilySettingsActivity.this).clearFamilia();
+
+                // Ir para a tela de criação/ligação de família
+                Intent intent = new Intent(FamilySettingsActivity.this, CreateJoinFamilyActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                // Mostrar erro caso não tenha resultado
+                binding.btnDeleteFamily.setEnabled(true);
+                showGlobalError(errorMessage);
+                Toast.makeText(FamilySettingsActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showGlobalError(String message) {

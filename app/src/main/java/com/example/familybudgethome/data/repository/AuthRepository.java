@@ -68,14 +68,7 @@ public class AuthRepository {
                         JSONObject userJson = response.optJSONObject("user");
                         User user = parseUser(userJson);
                         if (user != null) {
-                            SessionManager sessionMgr = SessionManager.getInstance(context);
-                            sessionMgr.setUserId(user.getId());
-                            if (user.getRole() != null) {
-                                sessionMgr.setRole(user.getRole().getValue());
-                            }
-                            if (user.getUsername() != null) {
-                                sessionMgr.setUsername(user.getUsername());
-                            }
+                            SessionManager.getInstance(context).saveUser(user);
                         }
 
                         // Obter a família do utilizador
@@ -126,14 +119,7 @@ public class AuthRepository {
                         JSONObject userJson = response.optJSONObject("user");
                         User user = parseUser(userJson);
                         if (user != null) {
-                            SessionManager sessionMgr = SessionManager.getInstance(context);
-                            sessionMgr.setUserId(user.getId());
-                            if (user.getRole() != null) {
-                                sessionMgr.setRole(user.getRole().getValue());
-                            }
-                            if (user.getUsername() != null) {
-                                sessionMgr.setUsername(user.getUsername());
-                            }
+                            SessionManager.getInstance(context).saveUser(user);
                         }
 
                         callback.onSuccess(user);
@@ -167,14 +153,7 @@ public class AuthRepository {
                         User user = parseUser(userJson);
 
                         if (user != null) {
-                            SessionManager sessionMgr = SessionManager.getInstance(context);
-                            sessionMgr.setUserId(user.getId());
-                            if (user.getRole() != null) {
-                                sessionMgr.setRole(user.getRole().getValue());
-                            }
-                            if (user.getUsername() != null) {
-                                sessionMgr.setUsername(user.getUsername());
-                            }
+                            SessionManager.getInstance(context).saveUser(user);
                         }
 
                         JSONObject familiaJson = null;

@@ -1,13 +1,25 @@
 package com.example.familybudgethome.data.repository;
 
 import android.content.Context;
+import android.util.Log;
 
-import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.network.ApiCallback;
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.example.familybudgethome.data.local.SessionManager;
 import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.network.ApiCallback;
+import com.example.familybudgethome.network.VolleySingleton;
+import com.example.familybudgethome.utils.ApiErrorParser;
+import com.example.familybudgethome.utils.Constants;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class FamilyRepository {
     private final Context context;
@@ -16,8 +28,23 @@ public class FamilyRepository {
         this.context = context.getApplicationContext();
     }
 
+    // Função para chamar a API para obter a família do utilizador
+    public void getMyFamily(ApiCallback<Familia> callback) {
+        String url = Constants.getBaseUrl(context) + "/familia/my-familia";
+        fetchFamilyFromUrl(url, Request.Method.GET, null, callback);
+    }
+
+    // Função para chamar a API para obter a família pelo ID
+    // Apenas permitida caso o utilizador faça parte da família
+    // Mesmo que a aplicação faça o pedido, se o utilizador não fizer parte, o servidor não vai retornar nada
+    public void getFamilyById(int id, ApiCallback<Familia> callback) {
+        String url = Constants.getBaseUrl(context) + "/familia/" + id;
+        fetchFamilyFromUrl(url, Request.Method.GET, null, callback);
+    }
+
+    // Função para chamar a API para criar uma família com x nome
     public void createFamily(String name, ApiCallback<Familia> callback) {
-        String url = Constants.getBaseUrl(context) + "/familia/create";
+        String url = Constants.getBaseUrl(context) + "/familia";
 
         JSONObject body = new JSONObject();
         try {
@@ -26,5 +53,91 @@ public class FamilyRepository {
             callback.onError("Erro ao criar o JSON object");
             return;
         }
+
+        fetchFamilyFromUrl(url, Request.Method.POST, body, callback);
+    }
+
+    // Função para chamar a API para eliminar a família
+    public void deleteFamily(int familyId, ApiCallback<String> callback) {
+        String url = Constants.getBaseUrl(context) + "/familia/" + familyId;
+
+        JsonObjectRequest request = new JsonObjectRequest(
+                Request.Method.DELETE,
+                url,
+                null,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        String message = response.optString("message", "Família eliminada com sucesso");
+                        callback.onSuccess(message);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        callback.onError(ApiErrorParser.getMessage(volleyError));
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(context).addToRequestQueue(request);
+    }
+
+    private void fetchFamilyFromUrl(String url, int method, JSONObject body, ApiCallback<Familia> callback) {
+        JsonObjectRequest request = new JsonObjectRequest(
+                method,
+                url,
+                body,
+                new Response.Listener<JSONObject>() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        Log.d("FamilyRepository", "Response: " + response.toString());
+                        JSONObject familiaJson = null;
+                        if (response != null) {
+                            if (response.has("familia") && !response.isNull("familia")) {
+                                familiaJson = response.optJSONObject("familia");
+                            } else if (response.has("user") && !response.isNull("user")) {
+                                JSONObject userJson = response.optJSONObject("user");
+                                if (userJson != null && userJson.has("familia") && !userJson.isNull("familia")) {
+                                    familiaJson = userJson.optJSONObject("familia");
+                                }
+                            }
+                            if (familiaJson == null) {
+                                familiaJson = response;
+                            }
+                        }
+
+                        Familia familia = AuthRepository.parseFamilia(familiaJson);
+                        callback.onSuccess(familia);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError volleyError) {
+                        callback.onError(ApiErrorParser.getMessage(volleyError));
+                    }
+                }
+        ) {
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                return getAuthHeaders();
+            }
+        };
+
+        VolleySingleton.getInstance(context).addToRequestQueue(request);
+    }
+
+    private Map<String, String> getAuthHeaders() {
+        Map<String, String> headers = new HashMap<>();
+        String token = SessionManager.getInstance(context).getToken();
+        if (token != null && !token.isEmpty()) {
+            headers.put("Authorization", "Bearer " + token);
+        }
+        return headers;
     }
 }

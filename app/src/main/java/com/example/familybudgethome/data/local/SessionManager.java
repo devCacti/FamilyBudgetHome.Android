@@ -2,29 +2,32 @@ package com.example.familybudgethome.data.local;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.models.Role;
 import com.example.familybudgethome.data.models.User;
+import com.example.familybudgethome.data.repository.AuthRepository;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class SessionManager {
     private static final String PREFS = "app_prefs";
 
     // Relacionado com o utilizador
     private static final String KEY_TOKEN = "token";
-    private static final String KEY_USERNAME = "username";
-    private static final String KEY_USER_ID = "user_id";
-    private static final String KEY_USER_ROLE = "user_role";
+    private static final String KEY_USER = "user_json";
 
     // Relacionado com a família do utilizador
-    private static final String KEY_FAMILIA_ID = "familia_id";
-    private static final String KEY_FAMILIA_NOME = "familia_nome";
-    private static final String KEY_OWNER_USERNAME = "owner_username";
+    private static final String KEY_FAMILIA = "familia_json";
 
     private static SessionManager instance;
     private final SharedPreferences prefs;
 
     private SessionManager(Context context) {
-        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     public static synchronized SessionManager getInstance(Context context) {
@@ -42,76 +45,197 @@ public class SessionManager {
         return prefs.getString(KEY_TOKEN, null);
     }
 
+    public void saveUser(User user) {
+        if (user == null) {
+            prefs.edit().remove(KEY_USER).apply();
+            return;
+        }
+        try {
+            JSONObject json = new JSONObject();
+            json.put("id", user.getId());
+            json.put("username", user.getUsername() != null ? user.getUsername() : "");
+            json.put("email", user.getEmail() != null ? user.getEmail() : "");
+            if (user.getRole() != null) {
+                json.put("role", user.getRole().getValue());
+            }
+            if (user.getFamiliaId() != null) {
+                json.put("familia_id", user.getFamiliaId());
+            }
+            prefs.edit().putString(KEY_USER, json.toString()).apply();
+        } catch (JSONException e) {
+            Log.e("SessionManager", "Error saving user to JSON", e);
+        }
+    }
+
+    public User getUser() {
+        String jsonStr = prefs.getString(KEY_USER, null);
+        if (jsonStr == null || jsonStr.isEmpty()) {
+            return null;
+        }
+        try {
+            JSONObject json = new JSONObject(jsonStr);
+            return AuthRepository.parseUser(json);
+        } catch (JSONException e) {
+            Log.e("SessionManager", "Error reading user from JSON", e);
+            return null;
+        }
+    }
+
+    @Deprecated
     public void setUsername(String username) {
-        prefs.edit().putString(KEY_USERNAME, username).apply();
+        User user = getUser();
+        if (user == null) user = new User();
+        user.setUsername(username);
+        saveUser(user);
     }
 
     public String getUsername() {
-        return prefs.getString(KEY_USERNAME, null);
+        User user = getUser();
+        return user != null ? user.getUsername() : null;
     }
 
+    @Deprecated
     public void setUserId(int userId) {
-        prefs.edit().putInt(KEY_USER_ID, userId).apply();
+        User user = getUser();
+        if (user == null) user = new User();
+        user.setId(userId);
+        saveUser(user);
     }
 
     public int getUserId() {
-        return prefs.getInt(KEY_USER_ID, -1);
+        User user = getUser();
+        return user != null ? user.getId() : -1;
     }
 
+    @Deprecated
     public void setRole(String role) {
-        prefs.edit().putString(KEY_USER_ROLE, role).apply();
+        User user = getUser();
+        if (user == null) user = new User();
+        user.setRole(Role.fromValue(role));
+        saveUser(user);
     }
 
     public String getRole() {
-        return prefs.getString(KEY_USER_ROLE, null);
+        User user = getUser();
+        return (user != null && user.getRole() != null) ? user.getRole().getValue() : null;
     }
 
     public boolean isLeader() {
-        String role = getRole();
-        return role != null && (role.equalsIgnoreCase("lider") || role.equalsIgnoreCase("leader") || role.equalsIgnoreCase("admin"));
+        User user = getUser();
+        if (user != null && user.getRole() != null) {
+            Role role = user.getRole();
+            if (role == Role.LEADER || role == Role.ADMIN ||
+                    "lider".equalsIgnoreCase(role.getValue()) ||
+                    "leader".equalsIgnoreCase(role.getValue()) ||
+                    "admin".equalsIgnoreCase(role.getValue())) {
+                return true;
+            }
+        }
+
+        // Se a role no objeto User ainda não estiver atualizada, verificar se o utilizador é o dono da família
+        Familia familia = getSavedFamilia();
+        if (familia != null && familia.getOwner() != null) {
+            User owner = familia.getOwner();
+            if (user != null) {
+                if (owner.getId() > 0 && owner.getId() == user.getId()) {
+                    return true;
+                }
+                if (owner.getUsername() != null && user.getUsername() != null &&
+                        owner.getUsername().equalsIgnoreCase(user.getUsername())) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public void saveFamilia(Familia familia) {
-        if (familia != null) {
-            SharedPreferences.Editor editor = prefs.edit()
-                    .putInt(KEY_FAMILIA_ID, familia.getId())
-                    .putString(KEY_FAMILIA_NOME, familia.getNome());
-            if (familia.getOwner() != null) {
-                editor.putString(KEY_OWNER_USERNAME, familia.getOwner().getUsername());
-            } else {
-                editor.remove(KEY_OWNER_USERNAME);
-            }
-            editor.apply();
-        } else {
+        if (familia == null) {
             clearFamilia();
+            return;
         }
+        try {
+            JSONObject json = serializeFamilia(familia);
+            if (json != null) {
+                prefs.edit().putString(KEY_FAMILIA, json.toString()).apply();
+            }
+
+            // Atualizar a role do utilizador local se for o owner da família criada/guardada
+            User currentUser = getUser();
+            if (currentUser != null && familia.getOwner() != null) {
+                User owner = familia.getOwner();
+                boolean isOwner = (owner.getId() > 0 && owner.getId() == currentUser.getId()) ||
+                        (owner.getUsername() != null && currentUser.getUsername() != null &&
+                                owner.getUsername().equalsIgnoreCase(currentUser.getUsername()));
+                if (isOwner && currentUser.getRole() != Role.LEADER && currentUser.getRole() != Role.ADMIN) {
+                    currentUser.setRole(Role.LEADER);
+                    saveUser(currentUser);
+                }
+            }
+        } catch (JSONException e) {
+            Log.e("SessionManager", "Error saving familia to JSON", e);
+        }
+    }
+
+    private JSONObject serializeFamilia(Familia familia) throws JSONException {
+        if (familia == null) return null;
+        JSONObject json = new JSONObject();
+        json.put("id", familia.getId());
+        json.put("nome", familia.getNome() != null ? familia.getNome() : "");
+        if (familia.getOwner() != null) {
+            JSONObject ownerJson = new JSONObject();
+            ownerJson.put("id", familia.getOwner().getId());
+            ownerJson.put("username", familia.getOwner().getUsername() != null ? familia.getOwner().getUsername() : "");
+            ownerJson.put("email", familia.getOwner().getEmail() != null ? familia.getOwner().getEmail() : "");
+            if (familia.getOwner().getRole() != null) {
+                ownerJson.put("role", familia.getOwner().getRole().getValue());
+            }
+            json.put("owner", ownerJson);
+        }
+        if (familia.getMembros() != null) {
+            JSONArray membrosArray = new JSONArray();
+            for (User member : familia.getMembros()) {
+                if (member != null) {
+                    JSONObject mJson = new JSONObject();
+                    mJson.put("id", member.getId());
+                    mJson.put("username", member.getUsername() != null ? member.getUsername() : "");
+                    mJson.put("email", member.getEmail() != null ? member.getEmail() : "");
+                    if (member.getRole() != null) {
+                        mJson.put("role", member.getRole().getValue());
+                    }
+                    membrosArray.put(mJson);
+                }
+            }
+            json.put("membros", membrosArray);
+        }
+        if (familia.getCreated_at() != null) json.put("created_at", familia.getCreated_at());
+        if (familia.getUpdated_at() != null) json.put("updated_at", familia.getUpdated_at());
+        if (familia.getDeleted_at() != null) json.put("deleted_at", familia.getDeleted_at());
+        return json;
     }
 
     public void clearFamilia() {
-        prefs.edit()
-                .remove(KEY_FAMILIA_ID)
-                .remove(KEY_FAMILIA_NOME)
-                .remove(KEY_OWNER_USERNAME)
-                .apply();
+        prefs.edit().remove(KEY_FAMILIA).apply();
     }
 
     public boolean hasFamily() {
-        return prefs.getInt(KEY_FAMILIA_ID, -1) != -1;
+        Familia familia = getSavedFamilia();
+        return familia != null && familia.getId() > 0;
     }
 
     public Familia getSavedFamilia() {
-        int id = prefs.getInt(KEY_FAMILIA_ID, -1);
-        if (id == -1) return null;
-        Familia f = new Familia();
-        f.setId(id);
-        f.setNome(prefs.getString(KEY_FAMILIA_NOME, ""));
-        String ownerUsername = prefs.getString(KEY_OWNER_USERNAME, null);
-        if (ownerUsername != null) {
-            User owner = new User();
-            owner.setUsername(ownerUsername);
-            f.setOwner(owner);
+        String jsonStr = prefs.getString(KEY_FAMILIA, null);
+        if (jsonStr == null || jsonStr.isEmpty()) {
+            return null;
         }
-        return f;
+        try {
+            JSONObject json = new JSONObject(jsonStr);
+            return AuthRepository.parseFamilia(json);
+        } catch (JSONException e) {
+            Log.e("SessionManager", "Error reading familia from JSON", e);
+            return null;
+        }
     }
 
     public void clear() {

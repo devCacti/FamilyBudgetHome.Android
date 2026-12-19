@@ -19,14 +19,12 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.activities.CreateJoinFamilyActivity;
-import com.example.familybudgethome.activities.CreateJoinFamilyActivity;
 import com.example.familybudgethome.data.local.SessionManager;
 import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.repository.FamilyRepository;
 import com.example.familybudgethome.databinding.FragmentFamilySettingsBinding;
 import com.example.familybudgethome.dialogs.ConfirmDeleteFamilyDialog;
-import com.example.familybudgethome.network.VolleySingleton;
-import com.example.familybudgethome.utils.ApiErrorParser;
-import com.example.familybudgethome.utils.Constants;
+import com.example.familybudgethome.network.ApiCallback;
 
 import org.json.JSONObject;
 
@@ -111,65 +109,39 @@ public class FamilySettingsFragment extends Fragment {
             return;
         }
 
-        String url = Constants.getBaseUrl(requireContext()) + "/familia" + "/" + familyId;
-
-        Log.d("FAMILY_SETTINGS", "Deleting family request to URL: " + url);
-
         binding.btnDeleteFamily.setEnabled(false);
 
-        JsonObjectRequest request = new JsonObjectRequest(
-                Request.Method.DELETE,
-                url,
-                null,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        if (binding != null) {
-                            binding.btnDeleteFamily.setEnabled(true);
-                        }
-
-                        if (getContext() == null) return;
-
-                        String message = response.optString("message");
-                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
-
-                        SessionManager.getInstance(requireContext()).clearFamilia();
-
-                        Intent intent = new Intent(requireContext(), CreateJoinFamilyActivity.class);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        startActivity(intent);
-                        if (getActivity() != null) {
-                            getActivity().finish();
-                        }
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        if (binding != null) {
-                            binding.btnDeleteFamily.setEnabled(true);
-                        }
-                        if (getContext() == null) return;
-                        String parsedError = ApiErrorParser.getMessage(volleyError);
-                        showGlobalError(parsedError);
-                        Toast.makeText(requireContext(), parsedError, Toast.LENGTH_SHORT).show();
-                    }
-                }
-        ) {
+        FamilyRepository familyRepository = new FamilyRepository(requireContext());
+        familyRepository.deleteFamily(familyId, new ApiCallback<String>() {
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                Map<String, String> headers = new HashMap<>();
-                if (getContext() != null) {
-                    String token = SessionManager.getInstance(requireContext()).getToken();
-                    if (token != null && !token.isEmpty()) {
-                        headers.put("Authorization", "Bearer " + token);
-                    }
+            public void onSuccess(String message) {
+                if (binding != null) {
+                    binding.btnDeleteFamily.setEnabled(true);
                 }
-                return headers;
-            }
-        };
+                if (getContext() == null) return;
 
-        VolleySingleton.getInstance(requireContext()).addToRequestQueue(request);
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+
+                SessionManager.getInstance(requireContext()).clearFamilia();
+
+                Intent intent = new Intent(requireContext(), CreateJoinFamilyActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (binding != null) {
+                    binding.btnDeleteFamily.setEnabled(true);
+                }
+                if (getContext() == null) return;
+                showGlobalError(errorMessage);
+                Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showGlobalError(String message) {

@@ -16,14 +16,16 @@ public class ConfirmDeleteFamilyDialog {
         DialogConfirmDeleteFamilyBinding dialogBinding =
                 DialogConfirmDeleteFamilyBinding.inflate(activity.getLayoutInflater());
 
+        // Definir o texto do nome da família no diálogo
         dialogBinding.tvDialogFamilyName.setText(familyName);
 
+        // Criar e mostrar o diálogo
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
                 .setView(dialogBinding.getRoot())
                 .create();
 
+        // Configurar os botões do diálogo
         dialogBinding.btnDialogCancel.setOnClickListener(v -> dialog.dismiss());
-
         dialogBinding.btnDialogConfirmDelete.setOnClickListener(v -> {
             dialog.dismiss();
             if (onConfirm != null) {
