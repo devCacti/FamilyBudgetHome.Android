@@ -79,4 +79,16 @@
     <string name="delete_family_success">Família eliminada com sucesso!</string>
     <string name="family_settings_debug_title">FAMILY SETTINGS</string>
     <string name="family_not_loaded">Nenhuma família carregada</string>
+    <string name="lider_criador">Líder / Criador</string>
+    <string name="quantidade_membros">Quantidade de Membros</string>
+
+    <!-- Orçamento Fragment -->
+    <string name="orcamento_fragment_title">Orçamento</string>
+    <string name="detalhes_button">Detalhes</string>
+
+    <!-- Rendimento Fragment -->
+    <string name="rendimento_fragment_title">Rendimentos</string>
+    <string name="botao_adicionar_generico">Adicionar</string>
+    <string name="cd_recurring">Recorrente</string>
+
 </resources>

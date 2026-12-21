@@ -11,7 +11,12 @@ import androidx.fragment.app.Fragment;
 
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.data.models.Familia;
+import com.example.familybudgethome.data.models.Orcamento;
+import com.example.familybudgethome.data.models.Rendimento;
 import com.example.familybudgethome.databinding.FragmentFamilyHomeBinding;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class FamilyHomeFragment extends Fragment {
 
@@ -19,6 +24,8 @@ public class FamilyHomeFragment extends Fragment {
 
     private FragmentFamilyHomeBinding binding;
     private Familia familia;
+    private List<Orcamento> orcamentos;
+    private List<Rendimento> rendimentos;
 
     public static FamilyHomeFragment newInstance(Familia familia) {
         FamilyHomeFragment fragment = new FamilyHomeFragment();
@@ -46,6 +53,31 @@ public class FamilyHomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        if (familia != null) {
+            // Criar um objeto orcamento temporário
+            Orcamento orcamento = new Orcamento();
+
+            // Substituir o FrameLayout pelo fragment de orçamento
+            getChildFragmentManager()
+                    .beginTransaction()
+                    // substituir o container pelo fragment de orçamento
+                    .replace(R.id.orcamentoFragmentContainer, FamilyOrcamentoFragment.newInstance(orcamento))
+                    .commit();
+
+            // Criar um objeto rendimento temporário
+            List<Rendimento> rendimentos = new ArrayList<>();
+            Rendimento dummy = new Rendimento(1, 920, "Salário", false, 1, 2023, 1, 1);
+            // Adicionar dummy data
+            rendimentos.add(dummy);
+
+            // Substituir o FrameLayout pelo fragment de rendimentos
+            getChildFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.rendimentoFragmentContainer, FamilyRendimentoFragment.newInstance(rendimentos))
+                    .commit();
+        }
+
         displayFamilyData();
     }
 

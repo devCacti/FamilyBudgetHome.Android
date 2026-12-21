@@ -7,6 +7,10 @@ public class Familia implements Serializable {
     private int id;
     private String nome;
     private User owner;
+
+    // Listas
+    private List<Orcamento> orcamentos;
+
     private List<User> membros;
 
     // Time related
