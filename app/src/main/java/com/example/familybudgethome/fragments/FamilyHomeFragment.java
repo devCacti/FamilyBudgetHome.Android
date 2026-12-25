@@ -24,8 +24,6 @@ public class FamilyHomeFragment extends Fragment {
 
     private FragmentFamilyHomeBinding binding;
     private Familia familia;
-    private List<Orcamento> orcamentos;
-    private List<Rendimento> rendimentos;
 
     public static FamilyHomeFragment newInstance(Familia familia) {
         FamilyHomeFragment fragment = new FamilyHomeFragment();
@@ -55,50 +53,45 @@ public class FamilyHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         if (familia != null) {
-            // Criar um objeto orcamento temporário
-            Orcamento orcamento = new Orcamento();
+            // Atualizar a informação da família
+            updateMainFamilyInformation();
 
-            // Substituir o FrameLayout pelo fragment de orçamento
-            getChildFragmentManager()
-                    .beginTransaction()
-                    // substituir o container pelo fragment de orçamento
-                    .replace(R.id.orcamentoFragmentContainer, FamilyOrcamentoFragment.newInstance(orcamento))
-                    .commit();
+            // Criar um objeto orcamento temporário
+            Orcamento orcamento = new Orcamento(1, "Salário", 10, 2026, 1, 1, 1);
 
             // Criar um objeto rendimento temporário
-            List<Rendimento> rendimentos = new ArrayList<>();
-            Rendimento dummy = new Rendimento(1, 920, "Salário", false, 1, 2023, 1, 1);
+            Rendimento dummy1 = new Rendimento(1, 920, "Salário", true, 1, 1);
+            Rendimento dummy2 = new Rendimento(1, 650, "Transferência", false, 1, 1);
+
             // Adicionar dummy data
-            rendimentos.add(dummy);
+            orcamento.addRendimento(dummy1);
+            orcamento.addRendimento(dummy2);
+
+            // Substituir o FrameLayout pelo fragment de orçamento
+            // Todo: Abandonar ".newInstance()"
+            replaceFrameLayoutWithFragment(R.id.orcamentoFragmentContainer, FamilyOrcamentoFragment.newInstance(orcamento));
 
             // Substituir o FrameLayout pelo fragment de rendimentos
-            getChildFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.rendimentoFragmentContainer, FamilyRendimentoFragment.newInstance(rendimentos))
-                    .commit();
-        }
+            // Todo: Abandonar ".newInstance()"
+            replaceFrameLayoutWithFragment(R.id.rendimentoFragmentContainer, FamilyRendimentoFragment.newInstance(orcamento.getRendimentos()));
 
-        displayFamilyData();
+            // Substituir o FrameLayout pelo fragment de bolsas
+            // To-do: Abandonar ".newInstance()"
+            //replaceFrameLayoutWithFragment(R.id.bolsasFragmentContainer, FamilyBolsaFragment.newInstance(orcamento.getRendimentos()));
+
+            // Substituir o FrameLayout pelo fragment de membros
+            replaceFrameLayoutWithFragment(R.id.membrosFragmentContainer, new FamilyMemberFragment());
+        }
     }
 
-    private void displayFamilyData() {
+    public void updateMainFamilyInformation() {
         if (familia != null) {
-            binding.tvFamilyName.setText(familia.getNome() != null ? familia.getNome() : "Sem nome");
-            binding.tvFamilyId.setText("ID: #" + familia.getId());
+            // Atualizar o nome da família
+            binding.tvFamilyName.setText(familia.getNome());
 
-            if (familia.getOwner() != null) {
-                binding.tvOwner.setText(familia.getOwner().getUsername());
-            } else {
-                binding.tvOwner.setText("N/A");
-            }
-
-            int memberCount = (familia.getMembros() != null) ? familia.getMembros().size() : 0;
-            binding.tvMembersCount.setText(memberCount + " membro(s)");
-        } else {
-            binding.tvFamilyName.setText(R.string.family_not_loaded);
-            binding.tvFamilyId.setText("-");
-            binding.tvOwner.setText("-");
-            binding.tvMembersCount.setText("-");
+            String familyId = "ID: #" + familia.getId();
+            // Atualizar o ID da família
+            binding.tvFamilyId.setText(familyId);
         }
     }
 
@@ -106,5 +99,12 @@ public class FamilyHomeFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    private void replaceFrameLayoutWithFragment(int containerId, Fragment fragment) {
+        getChildFragmentManager()
+                .beginTransaction()
+                .replace(containerId, fragment)
+                .commit();
     }
 }

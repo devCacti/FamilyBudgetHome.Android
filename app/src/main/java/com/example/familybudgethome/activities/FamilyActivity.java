@@ -22,7 +22,6 @@ import com.example.familybudgethome.fragments.FamilySettingsFragment;
 import com.example.familybudgethome.network.ApiCallback;
 
 public class FamilyActivity extends AppCompatActivity {
-
     public static final String EXTRA_FAMILIA = "extra_familia";
 
     private ActivityFamilyBinding binding;
@@ -39,7 +38,7 @@ public class FamilyActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(binding.familyRoot, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            int bottomPadding = Math.max(systemBars.bottom, ime.bottom);
+            int bottomPadding = ime.bottom;
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, bottomPadding);
             return insets;
         });

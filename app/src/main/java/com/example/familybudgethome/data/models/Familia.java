@@ -1,6 +1,7 @@
 package com.example.familybudgethome.data.models;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Familia implements Serializable {
@@ -9,9 +10,8 @@ public class Familia implements Serializable {
     private User owner;
 
     // Listas
-    private List<Orcamento> orcamentos;
-
-    private List<User> membros;
+    private List<Orcamento> orcamentos = new ArrayList<>();
+    private List<User> membros = new ArrayList<>();
 
     // Time related
     private Integer created_at;
@@ -46,13 +46,28 @@ public class Familia implements Serializable {
         this.owner = owner;
     }
 
+    // Orçamentos
+    public List<Orcamento> getOrcamentos() {
+        if (orcamentos == null) {
+            orcamentos = new ArrayList<>();
+        }
+        return orcamentos;
+    }
+
+    public void setOrcamentos(List<Orcamento> orcamentos) {
+        this.orcamentos = orcamentos != null ? orcamentos : new ArrayList<>();
+    }
+
     // Getters e setters para os membros
     public List<User> getMembros() {
+        if (membros == null) {
+            membros = new ArrayList<>();
+        }
         return membros;
     }
 
     public void setMembros(List<User> membros) {
-        this.membros = membros;
+        this.membros = membros != null ? membros : new ArrayList<>();
     }
 
     // Getters e setters para valores de tempo

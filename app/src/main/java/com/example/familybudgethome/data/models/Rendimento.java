@@ -4,11 +4,9 @@ import java.io.Serializable;
 
 public class Rendimento implements Serializable {
     private int id;
-    private int valor;
+    private double valor;
     private String nome;
     private boolean recorrente;
-    private int mes;
-    private int ano;
     private int familia_id;
     private int user_id;
 
@@ -16,13 +14,11 @@ public class Rendimento implements Serializable {
         // Construtor vazio
     }
 
-    public Rendimento(int id, int valor, String nome, boolean recorrente, int mes, int ano, int familia_id, int user_id) {
+    public Rendimento(int id, double valor, String nome, boolean recorrente, int familia_id, int user_id) {
         this.id = id;
         this.valor = valor;
         this.nome = nome;
         this.recorrente = recorrente;
-        this.mes = mes;
-        this.ano = ano;
         this.familia_id = familia_id;
     }
 
@@ -36,13 +32,11 @@ public class Rendimento implements Serializable {
     }
 
     // Valor
-    public int getValor() {
+    public double getValor() {
         return valor;
     }
 
-    public void setValor(int valor) {
-        this.valor = valor;
-    }
+    public void setValor(double valor) { this.valor = valor; }
 
     // Nome
     public String getNome() {
@@ -60,24 +54,6 @@ public class Rendimento implements Serializable {
 
     public void setRecorrente(boolean recorrente) {
         this.recorrente = recorrente;
-    }
-
-    // Mês
-    public int getMes() {
-        return mes;
-    }
-
-    public void setMes(int mes) {
-        this.mes = mes;
-    }
-
-    // Ano
-    public int getAno() {
-        return ano;
-    }
-
-    public void setAno(int ano) {
-        this.ano = ano;
     }
 
     // Familia_id

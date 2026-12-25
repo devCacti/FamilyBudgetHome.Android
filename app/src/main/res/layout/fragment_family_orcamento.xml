@@ -64,7 +64,7 @@
 
             <TextView
                 android:text="100%"
-                android:id="@+id/tvOrcamentoMes"
+                android:id="@+id/tvPercentagem"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"

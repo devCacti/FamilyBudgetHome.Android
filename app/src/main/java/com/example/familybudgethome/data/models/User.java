@@ -9,6 +9,18 @@ public class User implements Serializable {
     public Role role;
     private Integer familia_id;
 
+    public User() {
+        // Construtor vazio
+    }
+
+    public User(int id, String username, String email, Role role, Integer familia_id) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.role = role;
+        this.familia_id = familia_id;
+    }
+
     // Getters e setters para o id
     public int getId() {
         return id;

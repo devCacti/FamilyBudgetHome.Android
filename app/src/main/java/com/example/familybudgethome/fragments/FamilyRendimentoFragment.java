@@ -89,8 +89,11 @@ public class FamilyRendimentoFragment extends Fragment {
             String _value = rendimento.getValor() + " €";
             itemBinding.tvOrcamentoValue.setText(_value);
 
-            // Adicionar uma view com o item
-            binding.totalRendimentoContainer.addView(itemBinding.getRoot());
+            // Configurar o ícone de
+            itemBinding.ivRecurring.setVisibility(rendimento.getRecorrente() ? View.VISIBLE : View.INVISIBLE);
+
+            // Adicionar uma view com o item ao container vertical
+            binding.rendimentosContainer.addView(itemBinding.getRoot());
         }
 
     }

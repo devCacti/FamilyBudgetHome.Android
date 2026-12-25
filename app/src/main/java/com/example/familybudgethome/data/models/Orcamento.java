@@ -1,6 +1,7 @@
 package com.example.familybudgethome.data.models;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Orcamento implements Serializable {
@@ -8,13 +9,12 @@ public class Orcamento implements Serializable {
     private String nome;
     private int mes;
     private int ano;
-    private List<Rendimento> rendimentos;
-    private List<Bolsa> bolsas;
+    private List<Rendimento> rendimentos = new ArrayList<>();
+    private List<Bolsa> bolsas = new ArrayList<>();
     private int id_familia;
     private int created_at;
     private int updated_at;
     private int deleted_at;
-
 
     public Orcamento() {
         // Construtor vazio
@@ -39,6 +39,97 @@ public class Orcamento implements Serializable {
     public String getNome() { return nome; }
 
     public void setNome(String nome) { this.nome = nome; }
+
+    // Rendimentos
+    public List<Rendimento> getRendimentos() { 
+        if (rendimentos == null) {
+            rendimentos = new ArrayList<>();
+        }
+        return rendimentos; 
+    }
+    public void setRendimentos(List<Rendimento> rendimentos) { 
+        this.rendimentos = rendimentos != null ? rendimentos : new ArrayList<>(); 
+    }
+
+    public void addRendimento(Rendimento rendimento) { 
+        if (this.rendimentos == null) {
+            this.rendimentos = new ArrayList<>();
+        }
+        this.rendimentos.add(rendimento); 
+    }
+    public void removeRendimento(Rendimento rendimento) { 
+        if (this.rendimentos != null) {
+            this.rendimentos.remove(rendimento); 
+        }
+    }
+
+    // Bolsas
+    public List<Bolsa> getBolsas() { 
+        if (bolsas == null) {
+            bolsas = new ArrayList<>();
+        }
+        return bolsas; 
+    }
+    public void setBolsas(List<Bolsa> bolsas) { 
+        this.bolsas = bolsas != null ? bolsas : new ArrayList<>(); 
+    }
+
+    public void addBolsa(Bolsa bolsa) { 
+        if (this.bolsas == null) {
+            this.bolsas = new ArrayList<>();
+        }
+        this.bolsas.add(bolsa); 
+    }
+    public void removeBolsa(Bolsa bolsa) { 
+        if (this.bolsas != null) {
+            this.bolsas.remove(bolsa); 
+        }
+    }
+
+    // Cálculos
+    public double getValorTotalRendimentos() {
+        double total = 0.0;
+        if (rendimentos != null) {
+            for (Rendimento rendimento : rendimentos) {
+                if (rendimento != null) {
+                    total += rendimento.getValor();
+                }
+            }
+        }
+        return total;
+    }
+
+    public double getValorAlocadoBolsas() {
+        double total = 0.0;
+        if (bolsas != null) {
+            for (Bolsa bolsa : bolsas) {
+                if (bolsa != null) {
+                    total += bolsa.getValor();
+                }
+            }
+        }
+        return total;
+    }
+
+    public double getValorGastoBolsas() {
+        double total = 0.0;
+        if (bolsas != null) {
+            for (Bolsa bolsa : bolsas) {
+                if (bolsa != null) {
+                    total += bolsa.getValorTotalDespesas();
+                }
+            }
+        }
+        return total;
+    }
+
+    public double getValorRestante() {
+        return getValorTotalRendimentos() - getValorGastoBolsas();
+    }
+
+    public double getValorRestantePercentagem() {
+        return (getValorRestante() / getValorTotalRendimentos()) * 100;
+    }
 
     // Mês
     public int getMes() { return mes; }

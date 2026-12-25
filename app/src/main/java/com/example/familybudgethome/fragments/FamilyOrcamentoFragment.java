@@ -12,6 +12,8 @@ import androidx.fragment.app.Fragment;
 import com.example.familybudgethome.data.models.Orcamento;
 import com.example.familybudgethome.databinding.FragmentFamilyOrcamentoBinding;
 
+import java.util.Locale;
+
 
 public class FamilyOrcamentoFragment extends Fragment {
     private static final String ARG_ORCAMENTO = "arg_orcamento";
@@ -35,9 +37,6 @@ public class FamilyOrcamentoFragment extends Fragment {
         if (getArguments() != null) {
             orcamento = (Orcamento) getArguments().getSerializable(ARG_ORCAMENTO);
         }
-
-        // Alterar as 'strings' do orçamento para corresponder com os valores do modelo passado como argumento
-
     }
 
     @Nullable
@@ -47,10 +46,25 @@ public class FamilyOrcamentoFragment extends Fragment {
         return binding.getRoot();
     }
 
-    public void updateOrcamentoValues(Orcamento orcamento) {
-        binding.tvOrcamentoRestante.setText("€ 0");
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (orcamento != null) {
+            updateOrcamentoValues(orcamento);
+        }
+    }
 
-        String orcamentoTotal = "restante de " + orcamento.getValor() + "€";
+    public void updateOrcamentoValues(Orcamento orcamento) {
+        // Atualizar o valor restante
+        String orcamentoRestante = "€ " + orcamento.getValorRestante();
+        binding.tvOrcamentoRestante.setText(orcamentoRestante);
+
+        // Atualizar o valor total
+        String orcamentoTotal = "restante de €" + orcamento.getValorTotalRendimentos();
         binding.tvOrcamentoTotal.setText(orcamentoTotal);
+
+        // Atualizar a percentagem
+        String percentagem = String.format(Locale.getDefault(), "%.0f%%", orcamento.getValorRestantePercentagem());
+        binding.tvPercentagem.setText(percentagem);
     }
 }
