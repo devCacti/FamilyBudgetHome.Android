@@ -91,10 +91,13 @@
     <string name="botao_adicionar_generico">Adicionar</string>
     <string name="cd_recurring">Recorrente</string>
     <string name="membros_fragment_title">Membros</string>
-    <string name="btn_gerir_membros">Gerir</string>
     <string name="display_username">Username</string>
     <string name="display_role">Role</string>
     <string name="display_acao">Ação</string>
     <string name="action_view">Ver</string>
+    <string name="btn_gerir">Gerir</string>
+    <string name="display_nome">Nome</string>
+    <string name="display_valor">Valor</string>
+    <string name="bolsas_fragment_title">Bolsas</string>
 
 </resources>

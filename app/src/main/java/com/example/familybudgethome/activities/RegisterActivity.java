@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.util.Patterns;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -16,24 +15,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.data.models.User;
 import com.example.familybudgethome.data.repository.AuthRepository;
 import com.example.familybudgethome.databinding.ActivityRegisterBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
 import com.example.familybudgethome.network.ApiCallback;
-import com.example.familybudgethome.network.VolleySingleton;
-import com.example.familybudgethome.utils.ApiErrorParser;
-import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.data.local.SessionManager;
 import com.google.android.material.textfield.TextInputLayout;
-
-import org.json.JSONException;
-import org.json.JSONObject;
 
 public class RegisterActivity extends AppCompatActivity {
 

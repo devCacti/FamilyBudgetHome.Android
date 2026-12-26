@@ -13,7 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.familybudgethome.R;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.data.models.User;
 import com.example.familybudgethome.data.repository.AuthRepository;
@@ -55,7 +55,7 @@ public class CreateJoinFamilyActivity extends AppCompatActivity {
             @Override
             public void onSuccess(Pair<User, Familia> response) {
                 if (response != null && response.second != null && response.second.getId() > 0) {
-                    SessionManager.getInstance(CreateJoinFamilyActivity.this).saveFamilia(response.second);
+                    SessionManagerSingleton.getInstance(CreateJoinFamilyActivity.this).saveFamilia(response.second);
                     Intent intent = new Intent(CreateJoinFamilyActivity.this, FamilyActivity.class);
                     intent.putExtra(FamilyActivity.EXTRA_FAMILIA, response.second);
                     startActivity(intent);
@@ -95,7 +95,7 @@ public class CreateJoinFamilyActivity extends AppCompatActivity {
                 Toast.makeText(CreateJoinFamilyActivity.this, R.string.create_family_success, Toast.LENGTH_SHORT).show();
 
                 if (familia != null) {
-                    SessionManager.getInstance(CreateJoinFamilyActivity.this).saveFamilia(familia);
+                    SessionManagerSingleton.getInstance(CreateJoinFamilyActivity.this).saveFamilia(familia);
                 }
 
                 Intent intent = new Intent(CreateJoinFamilyActivity.this, FamilyActivity.class);

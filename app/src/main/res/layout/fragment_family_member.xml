@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginStart="8dp"
-            android:text="@string/btn_gerir_membros"
+            android:text="@string/btn_gerir"
             app:layout_constraintEnd_toEndOf="parent" />
 
     </LinearLayout>

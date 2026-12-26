@@ -12,7 +12,7 @@ import android.content.Intent;
 import android.widget.Toast;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.activities.LoginActivity;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.utils.ServerConfig;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -120,7 +120,7 @@ public class ServerUrlDialog {
             // Clique no sub-FAB (Limpar Token): Limpa as SharedPreferences e redireciona para o Login
             if (fabClearToken != null) {
                 fabClearToken.setOnClickListener(v -> {
-                    SessionManager.getInstance(activity).clear();
+                    SessionManagerSingleton.getInstance(activity).clear();
                     Toast.makeText(activity, R.string.token_cleared, Toast.LENGTH_SHORT).show();
 
                     if (!(activity instanceof LoginActivity)) {

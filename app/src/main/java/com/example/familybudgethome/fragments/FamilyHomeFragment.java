@@ -76,8 +76,7 @@ public class FamilyHomeFragment extends Fragment {
             replaceFrameLayoutWithFragment(R.id.rendimentoFragmentContainer, FamilyRendimentoFragment.newInstance(orcamento.getRendimentos()));
 
             // Substituir o FrameLayout pelo fragment de bolsas
-            // To-do: Abandonar ".newInstance()"
-            //replaceFrameLayoutWithFragment(R.id.bolsasFragmentContainer, FamilyBolsaFragment.newInstance(orcamento.getRendimentos()));
+            replaceFrameLayoutWithFragment(R.id.bolsasFragmentContainer, new FamilyBolsaFragment());
 
             // Substituir o FrameLayout pelo fragment de membros
             replaceFrameLayoutWithFragment(R.id.membrosFragmentContainer, new FamilyMemberFragment());

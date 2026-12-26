@@ -8,7 +8,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.network.ApiCallback;
 import com.example.familybudgethome.network.VolleySingleton;
@@ -94,22 +94,36 @@ public class FamilyRepository {
                 url,
                 body,
                 new Response.Listener<JSONObject>() {
+                    // Caso a família seja encontrada
                     @Override
                     public void onResponse(JSONObject response) {
                         Log.d("FamilyRepository", "Response: " + response.toString());
+
+                        // Preparar JSON da resposta
                         JSONObject familiaJson = null;
-                        if (response != null) {
-                            if (response.has("familia") && !response.isNull("familia")) {
-                                familiaJson = response.optJSONObject("familia");
-                            } else if (response.has("user") && !response.isNull("user")) {
-                                JSONObject userJson = response.optJSONObject("user");
-                                if (userJson != null && userJson.has("familia") && !userJson.isNull("familia")) {
-                                    familiaJson = userJson.optJSONObject("familia");
-                                }
+
+                        // Se a resposta tiver campo de família (e não estiver vazio
+                        if (response.has("familia") && !response.isNull("familia")) {
+                            // o json da família é igual a esse campo da resposta
+                            familiaJson = response.optJSONObject("familia");
+                        }
+                        // Pelo contrário, se a resposta tiver um campo de 'user' (O que significa que o pedido foi um login)
+                        else if (response.has("user") && !response.isNull("user")) {
+                            // Criar um JSON Object temporário para o utilizador
+                            JSONObject userJson = response.optJSONObject("user");
+
+                            // Ver se existe um campo de família no utilizador (comportamento básico da API)
+                            if (userJson != null && userJson.has("familia") && !userJson.isNull("familia")) {
+                                // Atribuir os valores ao JSON da família
+                                familiaJson = userJson.optJSONObject("familia");
                             }
-                            if (familiaJson == null) {
-                                familiaJson = response;
-                            }
+                        }
+
+                        // Se depois das operações anteriores ainda não houver um JSON da família
+                        if (familiaJson == null) {
+                            // A resposta é assumida como família
+                            // O que vai mais do que provavelmente causar um erro no 'Parse' da família
+                            familiaJson = response;
                         }
 
                         Familia familia = AuthRepository.parseFamilia(familiaJson);
@@ -134,7 +148,9 @@ public class FamilyRepository {
 
     private Map<String, String> getAuthHeaders() {
         Map<String, String> headers = new HashMap<>();
-        String token = SessionManager.getInstance(context).getToken();
+        String token = SessionManagerSingleton.getInstance(context).getToken();
+
+        // Se o 'token' existir no SessionManager e não estiver vazio
         if (token != null && !token.isEmpty()) {
             headers.put("Authorization", "Bearer " + token);
         }

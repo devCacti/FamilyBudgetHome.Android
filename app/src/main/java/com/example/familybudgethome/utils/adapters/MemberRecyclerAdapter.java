@@ -59,10 +59,10 @@ public class MemberRecyclerAdapter extends RecyclerView.Adapter<MemberRecyclerAd
         this.members = members;
 
         // Não usar esta função por nos informar que há melhores maneiras de fazer isto (ver abaixo)
-        notifyDataSetChanged();
+        //notifyDataSetChanged();
 
         // Utilizar 'null' para indicar que é uma mudança completa
-        //notifyItemRangeChanged(0, members.size(), null);
+        notifyItemRangeChanged(0, members.size(), null);
     }
 
     // Função estática que permite a criação de uma instância do ViewHolder

@@ -13,7 +13,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.databinding.ActivityMainBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -34,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.btnClearToken.setOnClickListener(v -> {
-            SessionManager.getInstance(MainActivity.this).clear();
+            SessionManagerSingleton.getInstance(MainActivity.this).clear();
             Toast.makeText(MainActivity.this, R.string.token_cleared, Toast.LENGTH_SHORT).show();
             startActivity(new Intent(MainActivity.this, LoginActivity.class));
             finish();

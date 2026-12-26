@@ -13,7 +13,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public class SessionManager {
+public class SessionManagerSingleton {
     private static final String PREFS = "app_prefs";
 
     // Relacionado com o utilizador
@@ -23,16 +23,16 @@ public class SessionManager {
     // Relacionado com a família do utilizador
     private static final String KEY_FAMILIA = "familia_json";
 
-    private static SessionManager instance;
+    private static SessionManagerSingleton instance;
     private final SharedPreferences prefs;
 
-    private SessionManager(Context context) {
+    private SessionManagerSingleton(Context context) {
         prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static synchronized SessionManager getInstance(Context context) {
+    public static synchronized SessionManagerSingleton getInstance(Context context) {
         if (instance == null) {
-            instance = new SessionManager(context);
+            instance = new SessionManagerSingleton(context);
         }
         return instance;
     }

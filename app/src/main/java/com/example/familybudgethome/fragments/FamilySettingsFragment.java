@@ -2,7 +2,6 @@ package com.example.familybudgethome.fragments;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,24 +11,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.example.familybudgethome.R;
 import com.example.familybudgethome.activities.CreateJoinFamilyActivity;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.data.repository.FamilyRepository;
 import com.example.familybudgethome.databinding.FragmentFamilySettingsBinding;
 import com.example.familybudgethome.dialogs.ConfirmDeleteFamilyDialog;
 import com.example.familybudgethome.network.ApiCallback;
-
-import org.json.JSONObject;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class FamilySettingsFragment extends Fragment {
 
@@ -69,9 +58,9 @@ public class FamilySettingsFragment extends Fragment {
         binding.etFamilyName.setText(familyName);
         binding.tvFamilySubtitle.setText(getString(R.string.family_settings_subtitle_format, familyName));
 
-        SessionManager sessionManager = SessionManager.getInstance(requireContext());
-        int currentUserId = sessionManager.getUserId();
-        String currentUsername = sessionManager.getUsername();
+        SessionManagerSingleton sessionManagerSingleton = SessionManagerSingleton.getInstance(requireContext());
+        int currentUserId = sessionManagerSingleton.getUserId();
+        String currentUsername = sessionManagerSingleton.getUsername();
 
         boolean isOwner = false;
         if (familia != null && familia.getOwner() != null) {
@@ -122,7 +111,7 @@ public class FamilySettingsFragment extends Fragment {
 
                 Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
 
-                SessionManager.getInstance(requireContext()).clearFamilia();
+                SessionManagerSingleton.getInstance(requireContext()).clearFamilia();
 
                 Intent intent = new Intent(requireContext(), CreateJoinFamilyActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

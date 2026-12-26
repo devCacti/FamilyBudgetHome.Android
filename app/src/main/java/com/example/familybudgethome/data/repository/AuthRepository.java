@@ -10,7 +10,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.data.models.Role;
 import com.example.familybudgethome.data.models.User;
@@ -62,13 +62,13 @@ public class AuthRepository {
 
                         // Obter o token da resposta
                         String token = response.optString("token");
-                        SessionManager.getInstance(context).setToken(token);
+                        SessionManagerSingleton.getInstance(context).setToken(token);
 
                         // Obter o utilizador da sessão pela resposta
                         JSONObject userJson = response.optJSONObject("user");
                         User user = parseUser(userJson);
                         if (user != null) {
-                            SessionManager.getInstance(context).saveUser(user);
+                            SessionManagerSingleton.getInstance(context).saveUser(user);
                         }
 
                         // Obter a família do utilizador
@@ -114,12 +114,12 @@ public class AuthRepository {
                     @Override
                     public void onResponse(JSONObject response) {
                         String token = response.optString("token");
-                        SessionManager.getInstance(context).setToken(token);
+                        SessionManagerSingleton.getInstance(context).setToken(token);
 
                         JSONObject userJson = response.optJSONObject("user");
                         User user = parseUser(userJson);
                         if (user != null) {
-                            SessionManager.getInstance(context).saveUser(user);
+                            SessionManagerSingleton.getInstance(context).saveUser(user);
                         }
 
                         callback.onSuccess(user);
@@ -153,7 +153,7 @@ public class AuthRepository {
                         User user = parseUser(userJson);
 
                         if (user != null) {
-                            SessionManager.getInstance(context).saveUser(user);
+                            SessionManagerSingleton.getInstance(context).saveUser(user);
                         }
 
                         JSONObject familiaJson = null;
@@ -177,7 +177,7 @@ public class AuthRepository {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 Map<String, String> headers = new HashMap<>();
-                String token = SessionManager.getInstance(context).getToken();
+                String token = SessionManagerSingleton.getInstance(context).getToken();
                 if (token != null && !token.isEmpty()) {
                     headers.put("Authorization", "Bearer " + token);
                 }

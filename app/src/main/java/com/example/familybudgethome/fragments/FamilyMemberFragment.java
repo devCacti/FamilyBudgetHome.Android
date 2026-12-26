@@ -23,7 +23,6 @@ public class FamilyMemberFragment extends Fragment implements MembersListener {
     private FragmentFamilyMemberBinding binding;
 
     private MemberRecyclerAdapter adapter;
-    private MemberRecyclerAdapter.OnMemberViewClickListener memberViewActionListener;
 
     private ArrayList<User> members = new ArrayList<>();
 
@@ -38,7 +37,7 @@ public class FamilyMemberFragment extends Fragment implements MembersListener {
 
         // Permitir que o fragment apresente no actionbar o menu de opções
         //Todo: Verificar o que isto realmente faz (Código vindo das aulas práticas)
-        setHasOptionsMenu(true);
+        //setHasOptionsMenu(true);
 
         // Obter os membros da família
         // Temporariamente: Declarar uma lista de membros
@@ -53,7 +52,8 @@ public class FamilyMemberFragment extends Fragment implements MembersListener {
 
     private void setupRecyclerView() {
         // Configurar o Listener
-        memberViewActionListener = new MemberRecyclerAdapter.OnMemberViewClickListener() {
+        //Todo: Implementar o que deve acontecer quando o utilizador pressiona o botão de "ver" membro
+        MemberRecyclerAdapter.OnMemberViewClickListener memberViewActionListener = new MemberRecyclerAdapter.OnMemberViewClickListener() {
             @Override
             public void onMemberViewClick(User member) {
                 //Todo: Implementar o que deve acontecer quando o utilizador pressiona o botão de "ver" membro

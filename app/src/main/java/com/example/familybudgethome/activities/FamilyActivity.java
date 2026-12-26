@@ -11,7 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.familybudgethome.R;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.data.models.User;
 import com.example.familybudgethome.data.repository.AuthRepository;
@@ -47,7 +47,7 @@ public class FamilyActivity extends AppCompatActivity {
         if (getIntent() != null && getIntent().hasExtra(EXTRA_FAMILIA)) {
             familia = (Familia) getIntent().getSerializableExtra(EXTRA_FAMILIA);
         } else {
-            familia = SessionManager.getInstance(this).getSavedFamilia();
+            familia = SessionManagerSingleton.getInstance(this).getSavedFamilia();
         }
 
         setupBottomNavigation();
@@ -75,11 +75,11 @@ public class FamilyActivity extends AppCompatActivity {
             public void onSuccess(Pair<User, Familia> response) {
                 if (response != null) {
                     if (response.first != null) {
-                        SessionManager.getInstance(FamilyActivity.this).saveUser(response.first);
+                        SessionManagerSingleton.getInstance(FamilyActivity.this).saveUser(response.first);
                     }
                     if (response.second != null) {
                         familia = response.second;
-                        SessionManager.getInstance(FamilyActivity.this).saveFamilia(familia);
+                        SessionManagerSingleton.getInstance(FamilyActivity.this).saveFamilia(familia);
                     }
                     setupBottomNavigation();
                 }
@@ -93,10 +93,10 @@ public class FamilyActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        SessionManager sessionManager =
-                SessionManager.getInstance(this);
+        SessionManagerSingleton sessionManagerSingleton =
+                SessionManagerSingleton.getInstance(this);
 
-        boolean isLeader = sessionManager.isLeader();
+        boolean isLeader = sessionManagerSingleton.isLeader();
         if (binding.bottomNavigation.getMenu().findItem(R.id.nav_family_settings) != null) {
             binding.bottomNavigation.getMenu().findItem(R.id.nav_family_settings).setVisible(isLeader);
         }

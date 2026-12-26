@@ -2,7 +2,6 @@ package com.example.familybudgethome.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -13,24 +12,13 @@ import androidx.core.util.Pair;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import com.example.familybudgethome.R;
 import com.example.familybudgethome.data.models.Familia;
 import com.example.familybudgethome.data.models.User;
 import com.example.familybudgethome.data.repository.AuthRepository;
 import com.example.familybudgethome.databinding.ActivityLoginBinding;
 import com.example.familybudgethome.dialogs.ServerUrlDialog;
 import com.example.familybudgethome.network.ApiCallback;
-import com.example.familybudgethome.network.VolleySingleton;
-import com.example.familybudgethome.utils.ApiErrorParser;
-import com.example.familybudgethome.utils.Constants;
-import com.example.familybudgethome.data.local.SessionManager;
+import com.example.familybudgethome.data.local.SessionManagerSingleton;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -100,13 +88,13 @@ public class LoginActivity extends AppCompatActivity {
 
                 // Redirecionar para a CreateJoin Activity caso não tenha familia
                 Familia familia = response.second;
-                SessionManager sessionManager = SessionManager.getInstance(LoginActivity.this);
+                SessionManagerSingleton sessionManagerSingleton = SessionManagerSingleton.getInstance(LoginActivity.this);
                 if (familia == null) {
-                    sessionManager.clearFamilia();
+                    sessionManagerSingleton.clearFamilia();
                     startActivity(new Intent(LoginActivity.this, CreateJoinFamilyActivity.class));
                     finish();
                 } else {
-                    sessionManager.saveFamilia(familia);
+                    sessionManagerSingleton.saveFamilia(familia);
                     Intent intent = new Intent(LoginActivity.this, FamilyActivity.class);
                     intent.putExtra(FamilyActivity.EXTRA_FAMILIA, familia);
                     startActivity(intent);

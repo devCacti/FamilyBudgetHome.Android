@@ -18,9 +18,10 @@ public class Bolsa implements Serializable {
         // Construtor vazio
     }
 
-    public Bolsa(int id, String nome) {
+    public Bolsa(int id, String nome, Double valor) {
         this.id = id;
         this.nome = nome;
+        this.valor = valor;
     }
 
     // Id
